@@ -194,7 +194,7 @@ export default function DashboardView({
                   membuat judulnya patah di layar sempit. */}
               <div className={`h-2 ${room.accentBg}`} />
 
-              <div className={`px-4 pt-4 pb-3.5 border-b ${room.accentBorder} ${room.accentSoft}`}>
+              <div className={`px-4 pt-4 pb-3.5 border-b ${room.accentBorder} ${room.accentTint}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className={`text-lg font-extrabold leading-tight ${room.accentText}`}>
@@ -234,7 +234,7 @@ export default function DashboardView({
               </div>
 
               {/* Kartu jadwal di kamar ini */}
-              <div className="p-3 space-y-2.5 bg-ink-50 flex-1 min-h-[260px]">
+              <div className={`p-3 space-y-2.5 flex-1 min-h-[260px] ${room.accentSoft}`}>
                 {roomSchedules.length === 0 ? (
                   <div className="h-52 flex flex-col items-center justify-center text-center px-4 rounded-xl border border-dashed border-ink-200 bg-white">
                     <Calendar className="w-7 h-7 text-ink-300 mb-2.5" />
@@ -250,7 +250,7 @@ export default function DashboardView({
                     return (
                       <div
                         key={item.id}
-                        className={`bg-white rounded-xl border p-3.5 transition-shadow hover:shadow-card ${
+                        className={`bg-white rounded-xl border p-3.5 shadow-card transition-shadow hover:shadow-lift ${
                           berlangsung
                             ? 'border-green-300 ring-1 ring-green-200'
                             : batal

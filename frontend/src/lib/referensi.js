@@ -20,6 +20,7 @@ export const TOKEN_WARNA = {
   green: {
     accentBg: 'bg-green-700',
     accentSoft: 'bg-green-50',
+    accentTint: 'bg-green-100',
     accentBorder: 'border-green-200',
     accentText: 'text-green-800',
     accentDot: 'bg-green-600',
@@ -28,6 +29,7 @@ export const TOKEN_WARNA = {
   maroon: {
     accentBg: 'bg-maroon-700',
     accentSoft: 'bg-maroon-50',
+    accentTint: 'bg-maroon-100',
     accentBorder: 'border-maroon-200',
     accentText: 'text-maroon-800',
     accentDot: 'bg-maroon-600',
@@ -36,6 +38,7 @@ export const TOKEN_WARNA = {
   gold: {
     accentBg: 'bg-gold-600',
     accentSoft: 'bg-gold-50',
+    accentTint: 'bg-gold-100',
     accentBorder: 'border-gold-200',
     accentText: 'text-gold-800',
     accentDot: 'bg-gold-500',
@@ -43,7 +46,8 @@ export const TOKEN_WARNA = {
   },
   ink: {
     accentBg: 'bg-ink-800',
-    accentSoft: 'bg-ink-100',
+    accentSoft: 'bg-ink-50',
+    accentTint: 'bg-ink-100',
     accentBorder: 'border-ink-300',
     accentText: 'text-ink-800',
     accentDot: 'bg-ink-700',
