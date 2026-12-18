@@ -26,26 +26,9 @@ export default function UnitEmailLoginScreen({ onLogin, toast, onClearToast }) {
     'focus:outline-none focus:ring-2 focus:ring-maroon-600 focus:border-maroon-600';
 
   return (
-    <div className="min-h-screen bg-ink-950 flex items-center justify-center p-5 relative overflow-hidden">
-      {/* Latar: sapuan warna identitas BROS — hijau, emas, maroon */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -right-32 w-[34rem] h-[34rem] rounded-full
-          bg-green-700/25 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-48 -left-28 w-[32rem] h-[32rem] rounded-full
-          bg-maroon-700/25 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 left-1/2 w-72 h-72 rounded-full
-          bg-gold-500/10 blur-3xl"
-      />
-
-      <div className="relative w-full max-w-md">
-        <div className="bg-white rounded-3xl shadow-modal overflow-hidden">
+    <div className="min-h-screen bg-white flex items-center justify-center p-5">
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-3xl border border-ink-200/70 shadow-card overflow-hidden">
           {/* Garis aksen tiga warna logo */}
           <div className="h-1.5 bg-gradient-to-r from-green-700 via-gold-500 to-maroon-700" />
 
