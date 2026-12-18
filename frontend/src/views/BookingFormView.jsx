@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   Clock,
-  PlusCircle,
+  UserCheck,
   CheckCircle2,
   AlertTriangle,
   User,
@@ -77,6 +77,13 @@ export default function BookingFormView({
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  // Kamar yang sedang dipilih — dipakai mewarnai panel peta slot agar
+  // warnanya sama dengan dashboard & kalender.
+  const kamarTerpilih = useMemo(
+    () => rooms.find((r) => r.id === form.roomId),
+    [rooms, form.roomId]
+  );
+
   // Hitung jam selesai otomatis berdasarkan jamMulai + durasiJam (1 slot = 1 jam)
   const jamSelesai = useMemo(
     () => formatHour(getEndHour(form.jamMulai, form.durasiJam)),
@@ -148,21 +155,18 @@ export default function BookingFormView({
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
       {/* Kolom Kiri: Form Pengisian Booking */}
       <div className="lg:col-span-2 bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
-        <div className="bg-maroon-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold flex items-center gap-2">
-              <PlusCircle className="w-5 h-5 text-maroon-300" />
-              Formulir Booking Kamar Operasi
-            </h2>
-            <p className="text-sm text-maroon-200 mt-0.5">
-              1 Slot = 1 Jam • Pilih jam mulai &amp; perkiraan durasi jam operasi
-            </p>
-          </div>
-          <div className="bg-maroon-950/60 border border-maroon-400/30 px-3 py-1.5 rounded-xl text-sm">
-            <span className="text-maroon-200">Penginput: </span>
-            <strong className="text-white">{currentUser.petugasName}</strong>
-            <span className="text-maroon-300"> ({currentUser.email})</span>
-          </div>
+        {/* Judul "Formulir Booking" dihapus — mengulang judul halaman. Yang
+            tersisa hanya keterangan singkat dan identitas penginput, karena
+            nama itulah yang nanti tercatat permanen pada jadwalnya. */}
+        <div className="px-6 py-4 border-b border-ink-200 bg-ink-50 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink-500">
+            1 slot = 1 jam · pilih jam mulai &amp; perkiraan durasi operasi
+          </p>
+          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-ink-200 text-sm">
+            <UserCheck className="w-4 h-4 text-maroon-700 shrink-0" />
+            <span className="text-ink-500">Dicatat atas nama</span>
+            <strong className="text-ink-900">{currentUser.petugasName}</strong>
+          </span>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
@@ -264,11 +268,11 @@ export default function BookingFormView({
                       type="button"
                       key={jenisOpt}
                       onClick={() => handleChange('jenis', jenisOpt)}
-                      className={`py-2.5 px-3 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${
+                      className={`py-3 px-3 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${
                         form.jenis === jenisOpt
                           ? jenisOpt === 'Cito'
-                            ? 'bg-maroon-600 text-white border-maroon-600 shadow-xs'
-                            : 'bg-maroon-600 text-white border-maroon-600 shadow-xs'
+                            ? 'bg-maroon-700 text-white border-maroon-700 shadow-card'
+                            : 'bg-ink-800 text-white border-ink-800 shadow-card'
                           : 'bg-white text-ink-700 border-ink-300 hover:bg-ink-50'
                       }`}
                     >
@@ -370,7 +374,7 @@ export default function BookingFormView({
           <div>
             <h3 className="text-lg font-bold text-ink-900 border-b border-ink-200 pb-3 mb-5 flex items-center gap-2.5">
               <Clock className="w-4 h-4" />
-              3. Penjadwalan Kamar &amp; Durasi Slot Operasi (1 Slot = 1 Jam)
+              3. Penjadwalan &amp; Durasi
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -444,7 +448,7 @@ export default function BookingFormView({
             </div>
 
             {/* Pita Informasi Slot yang Akan Dipesan */}
-            <div className="mt-3 p-3 rounded-xl bg-maroon-50 border border-maroon-200 flex flex-wrap items-center justify-between gap-2 text-sm text-maroon-900">
+            <div className="mt-4 p-3.5 rounded-xl bg-ink-50 border border-ink-200 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-700">
               <span>
                 Rentang Waktu Terpilih:{' '}
                 <strong>
@@ -519,15 +523,16 @@ export default function BookingFormView({
 
       {/* Kolom Kanan: Peta Ketersediaan Slot per Jam pada Tanggal & Kamar Terpilih */}
       <div className="bg-white rounded-2xl border border-ink-200 shadow-xs p-5 space-y-4">
-        <div className="flex items-center justify-between border-b border-ink-200 pb-3">
-          <div>
-            <h3 className="font-bold text-sm text-ink-900">
-              Peta Slot {form.roomId} (1 Slot = 1 Jam)
+        <div className="flex items-start justify-between gap-3 border-b border-ink-200 pb-3.5">
+          <div className="min-w-0">
+            <h3 className={`text-lg font-bold ${kamarTerpilih?.accentText || 'text-ink-900'}`}>
+              Peta slot {kamarTerpilih?.shortName || form.roomId}
             </h3>
             <p className="text-sm text-ink-500 mt-0.5">{formatDateIndo(form.tanggal)}</p>
           </div>
-          <span className="px-2.5 py-1 rounded-full text-sm font-bold bg-maroon-50 text-maroon-700">
-            {slotHours.length - occupiedHoursSet.size} Slot Kosong
+          {/* Hijau — banyaknya slot kosong itu kabar baik, bukan peringatan */}
+          <span className="shrink-0 px-3 py-1 rounded-full text-sm font-bold bg-green-50 text-green-800 border border-green-200">
+            {slotHours.length - occupiedHoursSet.size} kosong
           </span>
         </div>
 
@@ -546,13 +551,15 @@ export default function BookingFormView({
             let statusLabel = 'Kosong';
 
             if (isOccupied && isSelected) {
-              btnClass = 'border-maroon-500 bg-maroon-600 text-white ring-2 ring-maroon-200';
-              statusLabel = 'Bentrok!';
+              btnClass = 'border-maroon-700 bg-maroon-700 text-white ring-2 ring-maroon-300';
+              statusLabel = 'Bentrok';
             } else if (isOccupied) {
-              btnClass = 'border-ink-200 bg-ink-200/80 text-ink-500 cursor-not-allowed';
+              btnClass = 'border-ink-300 bg-ink-100 text-ink-600 cursor-not-allowed';
               statusLabel = 'Terisi';
             } else if (isSelected) {
-              btnClass = 'border-maroon-600 bg-maroon-600 text-white shadow-xs';
+              // Hijau pekat: pilihan ini sah. Dibedakan tegas dari Bentrok,
+              // yang sebelumnya memakai maroon yang sama persis.
+              btnClass = 'border-green-700 bg-green-700 text-white shadow-card';
               statusLabel = 'Dipilih';
             }
 
@@ -562,12 +569,12 @@ export default function BookingFormView({
                 type="button"
                 disabled={isOccupied}
                 onClick={() => handleChange('jamMulai', hourStr)}
-                className={`p-2 rounded-xl border text-center transition-all ${
+                className={`py-2.5 px-2 rounded-xl border text-center transition-all ${
                   isOccupied ? '' : 'cursor-pointer'
                 } ${btnClass}`}
               >
-                <div className="text-sm font-bold">{hourStr}</div>
-                <div className="text-sm opacity-90">{statusLabel}</div>
+                <div className="text-base font-bold leading-tight">{hourStr}</div>
+                <div className="text-sm opacity-90 leading-tight">{statusLabel}</div>
               </button>
             );
           })}

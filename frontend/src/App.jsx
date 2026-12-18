@@ -756,7 +756,10 @@ export default function App() {
                 onOpenMasterDpjp={() => setActiveTab('master-dpjp')}
                 prefill={bookingPrefill}
                 onSubmitBooking={handleAddBooking}
-                onCancelPrefill={() => setBookingPrefill(null)}
+                onCancel={() => {
+                  setBookingPrefill(null);
+                  setActiveTab('dashboard');
+                }}
               />
             )}
 
