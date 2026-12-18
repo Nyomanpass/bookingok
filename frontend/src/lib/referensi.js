@@ -17,42 +17,48 @@ import { createContext, useContext } from 'react';
 // ter-compile. Karena itu database hanya menyimpan token warnanya
 // ('teal'|'blue'|'indigo'|'amber') dan pemetaan ke kelas dilakukan di sini.
 export const TOKEN_WARNA = {
-  teal: {
-    accentBg: 'bg-teal-600',
-    accentLight: 'bg-teal-50',
-    accentBorder: 'border-teal-200',
-    accentText: 'text-teal-700',
-    badgeClass: 'bg-teal-100 text-teal-800 border-teal-200',
+  green: {
+    accentBg: 'bg-green-700',
+    accentSoft: 'bg-green-50',
+    accentBorder: 'border-green-200',
+    accentText: 'text-green-800',
+    accentDot: 'bg-green-600',
+    badgeClass: 'bg-green-100 text-green-800 border-green-200',
   },
-  blue: {
-    accentBg: 'bg-blue-600',
-    accentLight: 'bg-blue-50',
-    accentBorder: 'border-blue-200',
-    accentText: 'text-blue-700',
-    badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+  maroon: {
+    accentBg: 'bg-maroon-700',
+    accentSoft: 'bg-maroon-50',
+    accentBorder: 'border-maroon-200',
+    accentText: 'text-maroon-800',
+    accentDot: 'bg-maroon-600',
+    badgeClass: 'bg-maroon-100 text-maroon-800 border-maroon-200',
   },
-  indigo: {
-    accentBg: 'bg-indigo-600',
-    accentLight: 'bg-indigo-50',
-    accentBorder: 'border-indigo-200',
-    accentText: 'text-indigo-700',
-    badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+  gold: {
+    accentBg: 'bg-gold-600',
+    accentSoft: 'bg-gold-50',
+    accentBorder: 'border-gold-200',
+    accentText: 'text-gold-800',
+    accentDot: 'bg-gold-500',
+    badgeClass: 'bg-gold-100 text-gold-800 border-gold-200',
   },
-  amber: {
-    accentBg: 'bg-amber-600',
-    accentLight: 'bg-amber-50',
-    accentBorder: 'border-amber-200',
-    accentText: 'text-amber-800',
-    badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+  ink: {
+    accentBg: 'bg-ink-800',
+    accentSoft: 'bg-ink-100',
+    accentBorder: 'border-ink-300',
+    accentText: 'text-ink-800',
+    accentDot: 'bg-ink-700',
+    badgeClass: 'bg-ink-100 text-ink-800 border-ink-300',
   },
-  // Dipakai bila RS menambah kamar dengan token warna yang belum dikenal.
-  slate: {
-    accentBg: 'bg-slate-600',
-    accentLight: 'bg-slate-50',
-    accentBorder: 'border-slate-200',
-    accentText: 'text-slate-700',
-    badgeClass: 'bg-slate-100 text-slate-800 border-slate-200',
-  },
+};
+
+// Token lama dari pemasangan sebelum perubahan tampilan. Dipetakan ke palet
+// BROS agar database yang sudah berjalan tidak perlu dimigrasi ulang.
+const ALIAS_TOKEN = {
+  teal: 'green',
+  blue: 'ink',
+  indigo: 'maroon',
+  amber: 'gold',
+  slate: 'ink',
 };
 
 export const REFERENSI_KOSONG = {
@@ -73,10 +79,10 @@ export function lengkapiReferensi(nilai) {
   return {
     ...REFERENSI_KOSONG,
     ...nilai,
-    rooms: (nilai.rooms || []).map((room) => ({
-      ...room,
-      ...(TOKEN_WARNA[room.colorToken] || TOKEN_WARNA.slate),
-    })),
+    rooms: (nilai.rooms || []).map((room) => {
+      const token = ALIAS_TOKEN[room.colorToken] || room.colorToken;
+      return { ...room, ...(TOKEN_WARNA[token] || TOKEN_WARNA.ink) };
+    }),
   };
 }
 

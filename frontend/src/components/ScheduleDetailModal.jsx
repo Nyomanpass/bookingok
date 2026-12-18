@@ -36,10 +36,10 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+    <div className="fixed inset-0 z-50 bg-ink-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-ink-200">
         {/* Header Modal */}
-        <div className={`${roomObj?.accentBg || 'bg-teal-700'} text-white px-6 py-4 flex items-center justify-between`}>
+        <div className={`${roomObj?.accentBg || 'bg-maroon-700'} text-white px-6 py-4 flex items-center justify-between`}>
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded">
@@ -59,56 +59,56 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
 
         {/* Isi Detail */}
         <div className="p-6 space-y-4 text-sm">
-          <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div className="flex items-center justify-between bg-ink-50 p-3 rounded-xl border border-ink-200">
             <div>
-              <p className="text-xs text-slate-500">Kamar &amp; Slot Waktu</p>
-              <p className="font-bold text-slate-900">
+              <p className="text-sm text-ink-500">Kamar &amp; Slot Waktu</p>
+              <p className="font-bold text-ink-900">
                 {roomObj?.name} • {schedule.jamMulai} – {endJam} ({schedule.durasiJam} Slot / Jam)
               </p>
-              <p className="text-xs text-slate-600">{formatDateIndo(schedule.tanggal)}</p>
+              <p className="text-sm text-ink-600">{formatDateIndo(schedule.tanggal)}</p>
             </div>
             <StatusBadge status={schedule.status} />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-xl border border-slate-200">
-              <span className="text-slate-400 block">No. Rekam Medis</span>
-              <span className="font-mono font-bold text-sm text-slate-900">{schedule.noRM}</span>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="p-3 rounded-xl border border-ink-200">
+              <span className="text-ink-400 block">No. Rekam Medis</span>
+              <span className="font-mono font-bold text-sm text-ink-900">{schedule.noRM}</span>
             </div>
-            <div className="p-3 rounded-xl border border-slate-200">
-              <span className="text-slate-400 block">Usia / Penjamin</span>
-              <span className="font-semibold text-slate-900">
+            <div className="p-3 rounded-xl border border-ink-200">
+              <span className="text-ink-400 block">Usia / Penjamin</span>
+              <span className="font-semibold text-ink-900">
                 {schedule.usia} • {schedule.penjamin}
               </span>
             </div>
-            <div className="p-3 rounded-xl border border-slate-200 col-span-2">
-              <span className="text-slate-400 block">Unit Asal</span>
-              <span className="font-bold text-slate-900">{schedule.unitAsal}</span>
+            <div className="p-3 rounded-xl border border-ink-200 col-span-2">
+              <span className="text-ink-400 block">Unit Asal</span>
+              <span className="font-bold text-ink-900">{schedule.unitAsal}</span>
             </div>
-            <div className="p-3 rounded-xl border border-slate-200 col-span-2">
-              <span className="text-slate-400 block">Rencana Tindakan</span>
-              <span className="font-bold text-teal-800 text-sm">{schedule.tindakan}</span>
-              <span className="text-slate-500 block mt-0.5">
+            <div className="p-3 rounded-xl border border-ink-200 col-span-2">
+              <span className="text-ink-400 block">Rencana Tindakan</span>
+              <span className="font-bold text-maroon-800 text-sm">{schedule.tindakan}</span>
+              <span className="text-ink-500 block mt-0.5">
                 Diagnosis: {schedule.diagnosis || '-'}
               </span>
             </div>
-            <div className="p-3 rounded-xl border border-slate-200 col-span-2">
-              <span className="text-slate-400 block">Dokter Penanggung Jawab Pelayanan (DPJP)</span>
-              <span className="font-bold text-slate-900 text-sm">{schedule.dpjp}</span>
+            <div className="p-3 rounded-xl border border-ink-200 col-span-2">
+              <span className="text-ink-400 block">Dokter Penanggung Jawab Pelayanan (DPJP)</span>
+              <span className="font-bold text-ink-900 text-sm">{schedule.dpjp}</span>
             </div>
-            <div className="p-3 rounded-xl border border-teal-100 bg-teal-50/60 col-span-2">
-              <span className="text-teal-700 font-semibold block">Petugas &amp; Email Unit Penginput</span>
-              <span className="font-bold text-slate-900">
+            <div className="p-3 rounded-xl border border-maroon-100 bg-maroon-50/60 col-span-2">
+              <span className="text-maroon-700 font-semibold block">Petugas &amp; Email Unit Penginput</span>
+              <span className="font-bold text-ink-900">
                 {schedule.inputBy || 'Petugas Unit'}
               </span>{' '}
-              <span className="text-slate-600">
+              <span className="text-ink-600">
                 ({schedule.inputEmail || schedule.inputUnit || '-'})
               </span>
             </div>
           </div>
 
           {schedule.catatan && (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <div className="p-3 rounded-xl bg-gold-50 border border-gold-200 text-sm text-gold-900">
               <p className="font-bold flex items-center gap-1 mb-0.5">
                 <Info className="w-3.5 h-3.5" /> Catatan Persiapan:
               </p>
@@ -117,8 +117,8 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
           )}
 
           {/* Kontrol Ubah Status — hanya transisi yang sah yang bisa ditekan */}
-          <div className="pt-2 border-t border-slate-200">
-            <p className="text-xs font-bold text-slate-700 mb-2">Ubah Status Tindakan:</p>
+          <div className="pt-2 border-t border-ink-200">
+            <p className="text-sm font-bold text-ink-700 mb-2">Ubah Status Tindakan:</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {STATUS_VALUES.map((st) => {
                 const iniStatusSekarang = schedule.status === st;
@@ -131,12 +131,12 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
                     disabled={!boleh}
                     title={boleh ? `Ubah status menjadi "${st}"` : alasanTidakBoleh(schedule.status, st)}
                     onClick={() => mintaUbahStatus(st)}
-                    className={`py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all ${
+                    className={`py-2 px-2.5 rounded-xl text-sm font-semibold border transition-all ${
                       iniStatusSekarang
-                        ? 'bg-slate-900 text-white border-slate-900'
+                        ? 'bg-ink-900 text-white border-ink-900'
                         : boleh
-                          ? 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50 cursor-pointer'
-                          : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'
+                          ? 'bg-white text-ink-700 border-ink-300 hover:bg-ink-50 cursor-pointer'
+                          : 'bg-ink-50 text-ink-300 border-ink-200 cursor-not-allowed'
                     }`}
                   >
                     {st}
@@ -145,7 +145,7 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
               })}
             </div>
             {TRANSISI_SAH[schedule.status].length === 0 && (
-              <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
+              <p className="text-sm text-ink-500 mt-2 leading-relaxed">
                 Status &ldquo;{schedule.status}&rdquo; bersifat final — tidak dapat diubah lagi
                 demi menjaga jejak rekam medis.
               </p>
@@ -154,17 +154,17 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
         </div>
 
         {/* Footer Modal */}
-        <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <div className="px-6 py-3.5 bg-ink-50 border-t border-ink-200 flex items-center justify-between">
           <button
             onClick={() => onDeleteSchedule(schedule.id)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+            className="flex items-center gap-1.5 text-sm font-semibold text-maroon-600 hover:text-maroon-700 cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
             <span>Hapus Jadwal</span>
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-ink-800 hover:bg-ink-900 text-white text-sm font-semibold cursor-pointer"
           >
             Tutup
           </button>

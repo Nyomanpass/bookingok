@@ -151,24 +151,24 @@ export default function AllRecapView({
   return (
     <div className="space-y-5">
       {/* Header Kop Resmi Khusus Saat Dicetak */}
-      <div className="hidden print:block border-b-2 border-slate-900 pb-3 mb-4">
+      <div className="hidden print:block border-b-2 border-ink-900 pb-3 mb-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <BrosHospitalLogo size="md" />
             <div>
-              <h1 className="text-lg font-bold uppercase tracking-wide text-slate-900">
+              <h1 className="text-lg font-bold uppercase tracking-wide text-ink-900">
                 BROS HOSPITAL – INSTALASI BEDAH SENTRAL (IBS)
               </h1>
-              <p className="text-xs font-semibold text-slate-700">
+              <p className="text-sm font-semibold text-ink-700">
                 JADWAL TINDAKAN KAMAR OPERASI (OK 1 – OK 4)
               </p>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-sm text-ink-600 mt-0.5">
                 Periode: {formatDateIndo(dateFrom)} {dateFrom !== dateTo ? `s/d ${formatDateIndo(dateTo)}` : ''} •{' '}
                 Kamar: {roomFilter === 'ALL' ? 'Semua Kamar (OK 1 – OK 4)' : roomFilter}
               </p>
             </div>
           </div>
-          <div className="text-right text-xs">
+          <div className="text-right text-sm">
             <p className="font-bold">Total: {filteredSchedules.length} Tindakan</p>
             <p>Dicetak: {new Date().toLocaleString('id-ID')}</p>
           </div>
@@ -176,26 +176,26 @@ export default function AllRecapView({
       </div>
 
       {/* Toolbar Judul & Tombol Export/Print */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
+      <div className="bg-white p-5 rounded-2xl border border-ink-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-ink-900">
             Rekapan Jadwal Tindakan Kamar Operasi
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-sm text-ink-500 mt-0.5">
             Rekapitulasi menyeluruh lintas kamar operasi (OK 1 – OK 4) beserta riwayat petugas &amp; email unit penginput
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>Export CSV / Excel</span>
           </button>
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink-800 hover:bg-ink-900 text-white text-sm sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Cetak Jadwal</span>
@@ -204,43 +204,43 @@ export default function AllRecapView({
       </div>
 
       {/* Panel Filter Pencarian */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3 print:hidden">
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-          <Filter className="w-4 h-4 text-teal-600" />
+      <div className="bg-white p-4 rounded-2xl border border-ink-200 shadow-xs space-y-3 print:hidden">
+        <div className="flex items-center gap-2 text-sm font-bold text-ink-700">
+          <Filter className="w-4 h-4 text-maroon-600" />
           <span>Filter Data Rekapan</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-sm font-semibold text-ink-500 mb-1">
               Dari Tanggal
             </label>
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium"
+              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-sm font-semibold text-ink-500 mb-1">
               Sampai Tanggal
             </label>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium"
+              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-sm font-semibold text-ink-500 mb-1">
               Kamar Operasi
             </label>
             <select
               value={roomFilter}
               onChange={(e) => setRoomFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium bg-white"
             >
               <option value="ALL">Semua Kamar (OK 1–4)</option>
               {rooms.map((r) => (
@@ -251,13 +251,13 @@ export default function AllRecapView({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-sm font-semibold text-ink-500 mb-1">
               Unit Asal
             </label>
             <select
               value={unitFilter}
               onChange={(e) => setUnitFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium bg-white"
             >
               <option value="ALL">Semua Unit Asal</option>
               {units.map((u) => (
@@ -268,13 +268,13 @@ export default function AllRecapView({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-sm font-semibold text-ink-500 mb-1">
               DPJP
             </label>
             <select
               value={doctorFilter}
               onChange={(e) => setDoctorFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium bg-white"
             >
               <option value="ALL">Semua DPJP</option>
               {uniqueDoctors.map((doc) => (
@@ -285,13 +285,13 @@ export default function AllRecapView({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            <label className="block text-sm font-semibold text-ink-500 mb-1">
               Status
             </label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium bg-white"
             >
               <option value="ALL">Semua Status</option>
               <option value="Terjadwal">Terjadwal</option>
@@ -304,47 +304,47 @@ export default function AllRecapView({
 
         {/* Pencarian Teks Cepat */}
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Cari No. RM, Nama Pasien, Tindakan, DPJP, atau Petugas/Email Penginput..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-ink-300 text-sm sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
           />
         </div>
       </div>
 
       {/* Ringkasan Angka Hasil Filter */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 print:hidden">
-        <div className="bg-white px-4 py-3 rounded-xl border border-slate-200">
-          <p className="text-[11px] text-slate-500 font-semibold">Total Jadwal</p>
-          <p className="text-xl font-bold text-slate-900">{recapSummary.total}</p>
+        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
+          <p className="text-sm text-ink-500 font-semibold">Total Jadwal</p>
+          <p className="text-xl font-bold text-ink-900">{recapSummary.total}</p>
         </div>
-        <div className="bg-white px-4 py-3 rounded-xl border border-slate-200">
-          <p className="text-[11px] text-slate-500 font-semibold">Total Slot Terpakai</p>
-          <p className="text-xl font-bold text-teal-700">{recapSummary.totalSlots} Slot</p>
+        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
+          <p className="text-sm text-ink-500 font-semibold">Total Slot Terpakai</p>
+          <p className="text-xl font-bold text-maroon-700">{recapSummary.totalSlots} Slot</p>
         </div>
-        <div className="bg-white px-4 py-3 rounded-xl border border-slate-200">
-          <p className="text-[11px] text-slate-500 font-semibold">Operasi Elektif</p>
-          <p className="text-xl font-bold text-sky-700">{recapSummary.elektif}</p>
+        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
+          <p className="text-sm text-ink-500 font-semibold">Operasi Elektif</p>
+          <p className="text-xl font-bold text-gold-700">{recapSummary.elektif}</p>
         </div>
-        <div className="bg-white px-4 py-3 rounded-xl border border-slate-200">
-          <p className="text-[11px] text-slate-500 font-semibold">Operasi Cito</p>
-          <p className="text-xl font-bold text-rose-600">{recapSummary.cito}</p>
+        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
+          <p className="text-sm text-ink-500 font-semibold">Operasi Cito</p>
+          <p className="text-xl font-bold text-maroon-600">{recapSummary.cito}</p>
         </div>
-        <div className="bg-white px-4 py-3 rounded-xl border border-slate-200">
-          <p className="text-[11px] text-slate-500 font-semibold">Selesai Dilaksanakan</p>
-          <p className="text-xl font-bold text-emerald-700">{recapSummary.selesai}</p>
+        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
+          <p className="text-sm text-ink-500 font-semibold">Selesai Dilaksanakan</p>
+          <p className="text-xl font-bold text-green-700">{recapSummary.selesai}</p>
         </div>
       </div>
 
       {/* Tabel Rekap */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+              <tr className="bg-ink-100 border-b border-ink-200 text-xs font-bold uppercase tracking-wider text-ink-600">
                 <th className="py-3.5 px-4">Tanggal &amp; Slot</th>
                 <th className="py-3.5 px-3">Kamar</th>
                 <th className="py-3.5 px-4">Pasien &amp; No. RM</th>
@@ -357,10 +357,10 @@ export default function AllRecapView({
                 <th className="py-3.5 px-4 text-right print:hidden">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-xs sm:text-sm">
+            <tbody className="divide-y divide-ink-200 text-sm sm:text-sm">
               {filteredSchedules.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-500">
+                  <td colSpan={10} className="py-12 text-center text-ink-500">
                     Tidak ada data jadwal tindakan yang sesuai dengan filter.
                   </td>
                 </tr>
@@ -368,40 +368,40 @@ export default function AllRecapView({
                 filteredSchedules.map((item) => {
                   const roomObj = rooms.find((r) => r.id === item.roomId);
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={item.id} className="hover:bg-ink-50/80 transition-colors">
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="font-semibold text-slate-900">{item.tanggal}</div>
-                        <div className="text-xs text-slate-600">
+                        <div className="font-semibold text-ink-900">{item.tanggal}</div>
+                        <div className="text-sm text-ink-600">
                           {item.jamMulai} – {formatHour(getEndHour(item.jamMulai, item.durasiJam))}{' '}
-                          <span className="font-semibold text-teal-700">({item.durasiJam} jam)</span>
+                          <span className="font-semibold text-maroon-700">({item.durasiJam} jam)</span>
                         </div>
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span
-                          className={`inline-block px-2.5 py-1 rounded-lg text-xs font-bold border ${
-                            roomObj?.badgeClass || 'bg-slate-100 text-slate-800'
+                          className={`inline-block px-2.5 py-1 rounded-lg text-sm font-bold border ${
+                            roomObj?.badgeClass || 'bg-ink-100 text-ink-800'
                           }`}
                         >
                           {item.roomId}
                         </span>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-bold text-slate-900">{item.namaPasien}</div>
-                        <div className="text-xs font-mono text-slate-500">
+                        <div className="font-bold text-ink-900">{item.namaPasien}</div>
+                        <div className="text-sm font-mono text-ink-500">
                           RM: {item.noRM} • {item.usia}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-700">{item.unitAsal}</td>
+                      <td className="py-3 px-4 text-sm text-ink-700">{item.unitAsal}</td>
                       <td className="py-3 px-4 max-w-xs">
-                        <div className="font-semibold text-teal-800">{item.tindakan}</div>
-                        <div className="text-xs text-slate-500 truncate">{item.diagnosis}</div>
+                        <div className="font-semibold text-maroon-800">{item.tindakan}</div>
+                        <div className="text-sm text-ink-500 truncate">{item.diagnosis}</div>
                       </td>
-                      <td className="py-3 px-4 text-xs">
-                        <div className="font-semibold text-slate-800">{item.dpjp}</div>
+                      <td className="py-3 px-4 text-sm">
+                        <div className="font-semibold text-ink-800">{item.dpjp}</div>
                       </td>
-                      <td className="py-3 px-4 text-xs">
-                        <div className="font-semibold text-slate-800">{item.inputBy || '-'}</div>
-                        <div className="text-[11px] text-slate-500">
+                      <td className="py-3 px-4 text-sm">
+                        <div className="font-semibold text-ink-800">{item.inputBy || '-'}</div>
+                        <div className="text-sm text-ink-500">
                           {item.inputEmail || item.inputUnit || ''}
                         </div>
                       </td>
@@ -416,14 +416,14 @@ export default function AllRecapView({
                           <button
                             onClick={() => onSelectDetail(item)}
                             title="Detail"
-                            className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer"
+                            className="p-1.5 rounded-lg border border-ink-200 hover:bg-ink-100 text-ink-600 cursor-pointer"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => onDeleteSchedule(item.id)}
                             title="Hapus Jadwal"
-                            className="p-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 cursor-pointer"
+                            className="p-1.5 rounded-lg border border-maroon-200 hover:bg-maroon-50 text-maroon-600 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>

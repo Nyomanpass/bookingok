@@ -28,8 +28,9 @@ import {
   Stethoscope,
   RotateCcw,
   LogOut,
+  Menu,
+  X,
   CalendarDays,
-  Mail,
   Users,
 } from 'lucide-react';
 
@@ -97,6 +98,9 @@ export default function App() {
 
   // Navigasi Tab Utama
   const [activeTab, setActiveTab] = useState('dashboard');
+
+  // Sidebar pada layar kecil (di layar lebar selalu tampil)
+  const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
 
   // Tanggal terpilih pada Dashboard Harian
   const [selectedDate, setSelectedDate] = useState(getLocalTodayString(0));
@@ -474,267 +478,403 @@ export default function App() {
   }
 
   // Konfigurasi Navigasi Tab (Tab Master DPJP & Akun Unit muncul otomatis untuk User Admin)
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard OK 1–4', icon: LayoutDashboard },
-    { id: 'calendar', label: 'Kalender Slot (1 Bulan)', icon: CalendarDays },
-    { id: 'booking', label: 'Booking Operasi', icon: PlusCircle },
-    { id: 'rekap-semua', label: 'Rekapan Jadwal', icon: ClipboardList },
-    { id: 'rekap-kamar', label: 'Rekapan Per Kamar', icon: Activity },
+  // --- Peta navigasi & identitas tiap halaman ------------------------------
+  const grupNavigasi = [
+    {
+      judul: 'Aktivitas',
+      item: [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'calendar', label: 'Kalender slot', icon: CalendarDays },
+        { id: 'booking', label: 'Booking operasi', icon: PlusCircle },
+      ],
+    },
+    {
+      judul: 'Rekapitulasi',
+      item: [
+        { id: 'rekap-semua', label: 'Rekap jadwal', icon: ClipboardList },
+        { id: 'rekap-kamar', label: 'Rekap per kamar', icon: Activity },
+      ],
+    },
     ...(isAdmin
       ? [
-          { id: 'master-dpjp', label: 'Master DPJP', icon: Stethoscope },
-          { id: 'akun-unit', label: 'Akun Unit', icon: Users },
+          {
+            judul: 'Administrasi',
+            item: [
+              { id: 'master-dpjp', label: 'Master DPJP', icon: Stethoscope },
+              { id: 'akun-unit', label: 'Akun unit', icon: Users },
+            ],
+          },
         ]
       : []),
   ];
 
+  const HALAMAN = {
+    dashboard: {
+      jejak: 'Aktivitas / Dashboard',
+      judul: 'Dashboard kamar operasi',
+      deskripsi: `Pantau seluruh jadwal ${referensi.rooms[0]?.shortName} – ${referensi.rooms[referensi.rooms.length - 1]?.shortName} pada tanggal terpilih.`,
+    },
+    calendar: {
+      jejak: 'Aktivitas / Kalender slot',
+      judul: 'Kalender slot bulanan',
+      deskripsi: 'Lihat ketersediaan slot satu bulan penuh untuk tiap kamar operasi.',
+    },
+    booking: {
+      jejak: 'Aktivitas / Booking operasi',
+      judul: 'Booking operasi baru',
+      deskripsi: 'Ajukan jadwal tindakan. Slot yang bentrok ditolak otomatis oleh sistem.',
+    },
+    'rekap-semua': {
+      jejak: 'Rekapitulasi / Rekap jadwal',
+      judul: 'Rekapitulasi jadwal operasi',
+      deskripsi: 'Saring, cetak, dan ekspor riwayat jadwal seluruh kamar operasi.',
+    },
+    'rekap-kamar': {
+      jejak: 'Rekapitulasi / Rekap per kamar',
+      judul: 'Rekapitulasi per kamar operasi',
+      deskripsi: 'Bandingkan beban dan tingkat pemakaian masing-masing kamar.',
+    },
+    'master-dpjp': {
+      jejak: 'Administrasi / Master DPJP',
+      judul: 'Master data DPJP',
+      deskripsi: 'Kelola daftar Dokter Penanggung Jawab Pelayanan yang bisa dipilih di formulir booking.',
+    },
+    'akun-unit': {
+      jejak: 'Administrasi / Akun unit',
+      judul: 'Akun email unit',
+      deskripsi: 'Kelola akses petugas tiap unit ke sistem penjadwalan.',
+    },
+  };
+
+  const halaman = HALAMAN[activeTab] || HALAMAN.dashboard;
+
+  const bukaTab = (id) => {
+    setActiveTab(id);
+    setSidebarTerbuka(false);
+  };
+
   return (
     <ReferensiProvider nilai={referensi}>
-      <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans">
-      {/* =====================================================================
-          HEADER / NAVBAR UTAMA RUMAH SAKIT
-      ===================================================================== */}
-      <header className="bg-gradient-to-r from-teal-900 via-teal-800 to-cyan-900 text-white shadow-lg sticky top-0 z-30 print:hidden">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3">
-          <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-            {/* Brand Logo BROS Hospital & Info Akun Email Unit Aktif */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="bg-white px-2.5 py-1.5 rounded-xl shadow-sm border border-teal-200/60 shrink-0">
-                  <BrosHospitalLogo size="sm" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-base sm:text-lg font-bold tracking-tight">
-                      BROS HOSPITAL{' '}
-                      <span className="font-normal text-teal-200">| SIM-OK Kamar Operasi</span>
-                    </h1>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/15 text-white border border-white/20">
-                      <Mail className="w-3 h-3 text-teal-200" />
-                      <span>{currentUser.email}</span>
-                      <span className="text-teal-200">• {currentUser.petugasName}</span>
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${
-                        isAdmin
-                          ? 'bg-amber-400 text-slate-900'
-                          : 'bg-teal-950/60 text-teal-100 border border-teal-400/30'
-                      }`}
-                    >
-                      {isAdmin ? 'Admin' : 'Unit'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-teal-100/90 mt-0.5">
-                    Unit Aktif: <strong className="text-white">{currentUser.unitAsal}</strong> •{' '}
-                    {referensi.rooms.length} Kamar Operasi ({referensi.rooms[0]?.shortName} –{' '}
-                    {referensi.rooms[referensi.rooms.length - 1]?.shortName})
-                  </p>
+      <div className="min-h-screen bg-ink-50 text-ink-800">
+        {/* ================================================================
+            SIDEBAR NAVIGASI
+        ================================================================ */}
+        {sidebarTerbuka && (
+          <button
+            type="button"
+            aria-label="Tutup menu"
+            onClick={() => setSidebarTerbuka(false)}
+            className="fixed inset-0 z-40 bg-ink-950/60 backdrop-blur-sm lg:hidden print:hidden"
+          />
+        )}
+
+        <aside
+          className={`fixed inset-y-0 left-0 z-50 w-72 bg-ink-950 text-ink-100 flex flex-col
+            transition-transform duration-200 print:hidden
+            ${sidebarTerbuka ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
+        >
+          {/* Kepala sidebar — logo RS */}
+          <div className="px-6 pt-6 pb-7 flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="bg-white rounded-xl px-2.5 py-2 shadow-lift shrink-0">
+                <BrosHospitalLogo size="sm" />
+              </div>
+              <div className="leading-tight">
+                <p className="text-base font-bold text-white tracking-tight">BROS Hospital</p>
+                <p className="text-xs text-gold-300 font-semibold tracking-[0.1em] uppercase">
+                  SIM-OK
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSidebarTerbuka(false)}
+              className="lg:hidden text-ink-400 hover:text-white p-1 rounded-lg"
+              aria-label="Tutup menu"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Daftar menu */}
+          <nav className="flex-1 overflow-y-auto px-4 pb-4 space-y-7">
+            {grupNavigasi.map((grup) => (
+              <div key={grup.judul}>
+                <p className="px-3 mb-2.5 text-xs font-bold uppercase tracking-[0.12em] text-ink-500">
+                  {grup.judul}
+                </p>
+                <div className="space-y-1">
+                  {grup.item.map((tab) => {
+                    const Icon = tab.icon;
+                    const aktif = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => bukaTab(tab.id)}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold
+                          transition-colors cursor-pointer text-left relative
+                          ${
+                            aktif
+                              ? 'bg-maroon-700/25 text-white'
+                              : 'text-ink-300 hover:text-white hover:bg-white/5'
+                          }`}
+                      >
+                        {aktif && (
+                          <span className="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-1 rounded-r-full bg-gold-400" />
+                        )}
+                        <Icon
+                          className={`w-5 h-5 shrink-0 ${aktif ? 'text-gold-400' : 'text-ink-400'}`}
+                        />
+                        <span>{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
+            ))}
+          </nav>
 
-              <div className="flex xl:hidden items-center gap-1.5">
+          {/* Kaki sidebar — keterangan zona waktu */}
+          <div className="px-6 py-5 border-t border-white/10">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full bg-green-400 shrink-0" />
+              <div className="leading-tight">
+                <p className="text-sm font-semibold text-ink-200">Terhubung ke server RS</p>
+                <p className="text-sm text-ink-500">Zona waktu WITA</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* ================================================================
+            AREA KONTEN
+        ================================================================ */}
+        <div className="lg:pl-72 flex flex-col min-h-screen">
+          {/* Bilah atas */}
+          <header className="sticky top-0 z-30 bg-ink-50/90 backdrop-blur border-b border-ink-200/70 print:hidden">
+            <div className="px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
                 <button
+                  type="button"
+                  onClick={() => setSidebarTerbuka(true)}
+                  className="lg:hidden p-2 -ml-2 rounded-xl text-ink-600 hover:bg-ink-200/60 cursor-pointer"
+                  aria-label="Buka menu"
+                >
+                  <Menu className="w-6 h-6" />
+                </button>
+                <p className="text-sm font-medium text-ink-500 truncate">{halaman.jejak}</p>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
                   onClick={segarkanJadwal}
                   disabled={memuatData}
-                  title="Muat ulang jadwal dari server"
-                  className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-teal-100 text-xs disabled:opacity-50"
+                  title="Muat ulang jadwal terbaru dari server RS"
+                  className="p-2.5 rounded-xl text-ink-500 hover:text-maroon-700 hover:bg-white
+                    border border-transparent hover:border-ink-200 transition-colors
+                    disabled:opacity-40 cursor-pointer"
                 >
-                  <RotateCcw className={`w-4 h-4 ${memuatData ? 'animate-spin' : ''}`} />
+                  <RotateCcw className={`w-5 h-5 ${memuatData ? 'animate-spin' : ''}`} />
                 </button>
+
+                <div className="hidden sm:flex items-center gap-3 pl-3 border-l border-ink-200">
+                  <div className="w-10 h-10 rounded-full bg-maroon-700 text-white grid place-items-center text-sm font-bold shrink-0">
+                    {inisial(currentUser.petugasName)}
+                  </div>
+                  <div className="leading-tight max-w-[190px]">
+                    <p className="text-sm font-bold text-ink-900 truncate">
+                      {currentUser.petugasName}
+                    </p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-maroon-700">
+                      {isAdmin ? 'Admin' : 'Unit'}
+                    </p>
+                  </div>
+                </div>
+
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  title="Keluar / Ganti Akun Unit"
-                  className="p-2 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 text-xs"
+                  title="Keluar dari sesi"
+                  className="p-2.5 rounded-xl text-ink-500 hover:text-maroon-700 hover:bg-white
+                    border border-transparent hover:border-ink-200 transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-5 h-5" />
                 </button>
               </div>
             </div>
+          </header>
 
-            {/* Navigasi Tab + Tombol Logout */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0">
-              <nav className="flex items-center gap-1 bg-teal-950/50 p-1 rounded-xl border border-white/10">
-                {navItems.map((tab) => {
-                  const Icon = tab.icon;
-                  const active = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => {
-                        if (tab.id !== 'booking') setBookingPrefill(null);
-                        setActiveTab(tab.id);
-                      }}
-                      className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all cursor-pointer ${
-                        active
-                          ? 'bg-white text-teal-900 shadow-sm font-semibold'
-                          : 'text-teal-100 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
+          {/* Judul halaman */}
+          <div className="px-5 sm:px-8 pt-7 pb-6">
+            <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-5">
+              <div className="min-w-0">
+                <span className="eyebrow">{halaman.jejak}</span>
+                <h1 className="mt-3 text-3xl font-extrabold text-ink-900">{halaman.judul}</h1>
+                <p className="mt-2 text-base text-ink-500 max-w-3xl">{halaman.deskripsi}</p>
+              </div>
 
-              <button
-                onClick={segarkanJadwal}
-                disabled={memuatData}
-                title="Muat ulang jadwal terbaru dari server RS"
-                className="hidden xl:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-teal-100 hover:text-white text-xs font-medium border border-white/10 transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-              >
-                <RotateCcw className={`w-3.5 h-3.5 ${memuatData ? 'animate-spin' : ''}`} />
-                <span>Segarkan</span>
-              </button>
-
-              <button
-                onClick={handleLogout}
-                title="Keluar / Ganti Email Unit"
-                className="hidden xl:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-600/40 text-rose-100 hover:text-white text-xs font-semibold border border-rose-300/20 transition-colors cursor-pointer shrink-0"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Keluar</span>
-              </button>
+              {activeTab !== 'booking' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookingPrefill(null);
+                    setActiveTab('booking');
+                  }}
+                  className="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl
+                    bg-maroon-700 hover:bg-maroon-800 text-white text-sm font-bold
+                    shadow-lift transition-colors cursor-pointer shrink-0 print:hidden"
+                >
+                  <PlusCircle className="w-5 h-5" />
+                  Booking operasi
+                </button>
+              )}
             </div>
           </div>
-        </div>
-      </header>
 
-      {/* =====================================================================
-          NOTIFIKASI TOAST
-      ===================================================================== */}
-      {toast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-md animate-bounce print:hidden">
-          <div
-            className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium ${
-              toast.type === 'error'
-                ? 'bg-rose-600 text-white border-rose-500'
-                : toast.type === 'info'
-                ? 'bg-slate-800 text-white border-slate-700'
-                : 'bg-emerald-600 text-white border-emerald-500'
-            }`}
-          >
-            {toast.type === 'error' ? (
-              <AlertTriangle className="w-5 h-5 shrink-0" />
-            ) : (
-              <CheckCircle2 className="w-5 h-5 shrink-0" />
+          {/* Isi halaman */}
+          <main className="flex-1 px-5 sm:px-8 pb-10">
+            {activeTab === 'dashboard' && (
+              <DashboardView
+                schedules={schedules}
+                selectedDate={selectedDate}
+                onChangeDate={setSelectedDate}
+                onUpdateStatus={handleUpdateStatus}
+                onSelectDetail={setSelectedScheduleDetail}
+                onOpenBooking={() => {
+                  setBookingPrefill(null);
+                  setActiveTab('booking');
+                }}
+                onQuickBookSlot={handleQuickBookSlot}
+              />
             )}
-            <span>{toast.message}</span>
-          </div>
+
+            {activeTab === 'calendar' && (
+              <MonthlySlotCalendarView
+                schedules={schedules}
+                selectedMonth={selectedMonth}
+                onChangeMonth={setSelectedMonth}
+                onQuickBookSlot={handleQuickBookSlot}
+                onSelectDetail={setSelectedScheduleDetail}
+              />
+            )}
+
+            {activeTab === 'booking' && (
+              <BookingFormView
+                schedules={schedules}
+                currentUser={currentUser}
+                activeDpjpList={activeDpjpList}
+                isAdmin={isAdmin}
+                onOpenMasterDpjp={() => setActiveTab('master-dpjp')}
+                prefill={bookingPrefill}
+                onSubmitBooking={handleAddBooking}
+                onCancelPrefill={() => setBookingPrefill(null)}
+              />
+            )}
+
+            {activeTab === 'rekap-semua' && (
+              <AllRecapView
+                schedules={schedules}
+                dpjpList={dpjpList}
+                onUpdateStatus={handleUpdateStatus}
+                onDeleteSchedule={handleDeleteSchedule}
+                onSelectDetail={setSelectedScheduleDetail}
+              />
+            )}
+
+            {activeTab === 'rekap-kamar' && (
+              <RoomRecapView
+                schedules={schedules}
+                onUpdateStatus={handleUpdateStatus}
+                onSelectDetail={setSelectedScheduleDetail}
+              />
+            )}
+
+            {activeTab === 'master-dpjp' && isAdmin && (
+              <MasterDpjpManagementView
+                dpjpList={dpjpList}
+                schedules={schedules}
+                onAddDpjp={handleAddDpjp}
+                onUpdateDpjp={handleUpdateDpjp}
+                onToggleDpjp={handleToggleDpjp}
+                onDeleteDpjp={handleDeleteDpjp}
+              />
+            )}
+
+            {activeTab === 'akun-unit' && isAdmin && (
+              <UnitUsersManagementView
+                unitUsers={unitUsers}
+                currentUser={currentUser}
+                onAddUser={handleAddUnitUser}
+                onToggleUser={handleToggleUnitUser}
+                onDeleteUser={handleDeleteUnitUser}
+              />
+            )}
+          </main>
+
+          {/* Kaki halaman */}
+          <footer className="px-5 sm:px-8 py-5 border-t border-ink-200/70 print:hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm text-ink-500">
+              <p>
+                <strong className="text-ink-700 font-bold">BROS HOSPITAL — SIM-OK</strong> · Sistem
+                penjadwalan terintegrasi unit asal &amp; kamar operasi
+              </p>
+              <p className="truncate">
+                Masuk sebagai <strong className="text-ink-700">{currentUser.email}</strong> ·{' '}
+                {currentUser.unitAsal}
+              </p>
+            </div>
+          </footer>
         </div>
-      )}
 
-      {/* =====================================================================
-          KONTEN UTAMA SESUAI TAB AKTIF
-      ===================================================================== */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
-        {activeTab === 'dashboard' && (
-          <DashboardView
-            schedules={schedules}
-            selectedDate={selectedDate}
-            onChangeDate={setSelectedDate}
-            onUpdateStatus={handleUpdateStatus}
-            onSelectDetail={setSelectedScheduleDetail}
-            onOpenBooking={() => {
-              setBookingPrefill(null);
-              setActiveTab('booking');
-            }}
-            onOpenMonthCalendar={() => setActiveTab('calendar')}
-          />
-        )}
-
-        {activeTab === 'calendar' && (
-          <MonthlySlotCalendarView
-            schedules={schedules}
-            selectedMonth={selectedMonth}
-            onChangeMonth={setSelectedMonth}
-            onQuickBookSlot={handleQuickBookSlot}
-            onSelectDetail={setSelectedScheduleDetail}
-          />
-        )}
-
-        {activeTab === 'booking' && (
-          <BookingFormView
-            schedules={schedules}
-            currentUser={currentUser}
-            activeDpjpList={activeDpjpList}
-            isAdmin={isAdmin}
-            onOpenMasterDpjp={() => setActiveTab('master-dpjp')}
-            prefill={bookingPrefill}
-            onSubmitBooking={handleAddBooking}
-            onCancel={() => {
-              setBookingPrefill(null);
-              setActiveTab('dashboard');
-            }}
-          />
-        )}
-
-        {activeTab === 'rekap-semua' && (
-          <AllRecapView
-            schedules={schedules}
-            dpjpList={dpjpList}
+        {/* ================================================================
+            MODAL DETAIL TINDAKAN
+        ================================================================ */}
+        {selectedScheduleDetail && (
+          <ScheduleDetailModal
+            schedule={selectedScheduleDetail}
+            onClose={() => setSelectedScheduleDetail(null)}
             onUpdateStatus={handleUpdateStatus}
             onDeleteSchedule={handleDeleteSchedule}
-            onSelectDetail={setSelectedScheduleDetail}
           />
         )}
 
-        {activeTab === 'rekap-kamar' && (
-          <RoomRecapView
-            schedules={schedules}
-            onUpdateStatus={handleUpdateStatus}
-            onSelectDetail={setSelectedScheduleDetail}
-          />
+        {/* ================================================================
+            NOTIFIKASI TOAST
+        ================================================================ */}
+        {toast && (
+          <div className="fixed bottom-6 right-6 z-[60] max-w-md print:hidden">
+            <div
+              className={`flex items-start gap-3 px-5 py-4 rounded-2xl shadow-modal border text-sm font-semibold ${
+                toast.type === 'error'
+                  ? 'bg-maroon-700 text-white border-maroon-600'
+                  : toast.type === 'info'
+                    ? 'bg-ink-900 text-white border-ink-800'
+                    : 'bg-green-700 text-white border-green-600'
+              }`}
+            >
+              {toast.type === 'error' ? (
+                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+              ) : (
+                <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+              )}
+              <span className="leading-snug">{toast.message}</span>
+            </div>
+          </div>
         )}
-
-        {activeTab === 'master-dpjp' && isAdmin && (
-          <MasterDpjpManagementView
-            dpjpList={dpjpList}
-            schedules={schedules}
-            onAddDpjp={handleAddDpjp}
-            onUpdateDpjp={handleUpdateDpjp}
-            onToggleDpjp={handleToggleDpjp}
-            onDeleteDpjp={handleDeleteDpjp}
-          />
-        )}
-
-        {activeTab === 'akun-unit' && isAdmin && (
-          <UnitUsersManagementView
-            unitUsers={unitUsers}
-            currentUser={currentUser}
-            onAddUser={handleAddUnitUser}
-            onToggleUser={handleToggleUnitUser}
-            onDeleteUser={handleDeleteUnitUser}
-          />
-        )}
-      </main>
-
-      {/* =====================================================================
-          MODAL DETAIL TINDAKAN OPERASI
-      ===================================================================== */}
-      {selectedScheduleDetail && (
-        <ScheduleDetailModal
-          schedule={selectedScheduleDetail}
-          onClose={() => setSelectedScheduleDetail(null)}
-          onUpdateStatus={handleUpdateStatus}
-          onDeleteSchedule={handleDeleteSchedule}
-        />
-      )}
-
-      {/* =====================================================================
-          FOOTER INFORMASI SISTEM
-      ===================================================================== */}
-      <footer className="bg-white border-t border-slate-200 py-3.5 px-6 text-xs text-slate-500 print:hidden">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p>
-            <strong className="text-slate-700">BROS HOSPITAL – SIM-OK</strong> • Sistem Penjadwalan Terintegrasi Unit Asal &amp; Kamar Operasi (OK 1 – OK 4)
-          </p>
-          <p>
-            Login: <strong className="text-slate-700">{currentUser.email}</strong> ({currentUser.unitAsal} • {isAdmin ? 'Admin' : 'Unit'})
-          </p>
-        </div>
-      </footer>
       </div>
     </ReferensiProvider>
   );
+}
+
+// Inisial nama petugas untuk avatar bulat di bilah atas.
+function inisial(nama) {
+  const kata = String(nama || '')
+    .replace(/\b(Ns|Bd|dr|Dr|drg|S\.Kep|A\.Md\.Kep|S\.Tr\.Keb|Sp)\.?\b/g, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (kata.length === 0) return '??';
+  return (kata[0][0] + (kata[1]?.[0] || '')).toUpperCase();
 }

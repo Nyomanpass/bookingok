@@ -1,3 +1,75 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ==========================================================================
+   Dasar tampilan SIM-OK BROS Hospital
+   ========================================================================== */
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ink-50 text-ink-800 font-sans;
+    font-size: 1rem;
+  }
+
+  /* Angka pada kartu metrik & tabel jadwal harus rata lebarnya supaya kolom
+     tidak bergeser saat nilainya berubah. */
+  .angka {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* Judul memakai spasi huruf sedikit rapat seperti identitas BROS. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  /* Cincin fokus seragam — penting untuk petugas yang menavigasi via keyboard. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-maroon-600 ring-offset-2 ring-offset-white;
+  }
+}
+
+@layer components {
+  /* Label kecil di atas judul bagian (eyebrow). */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold
+           uppercase tracking-[0.08em] bg-maroon-50 text-maroon-700 border border-maroon-100;
+  }
+
+  /* Kartu putih standar. */
+  .kartu {
+    @apply bg-white rounded-2xl border border-ink-200/70 shadow-card;
+  }
+
+  /* Judul kolom tabel. */
+  .th {
+    @apply px-5 py-3.5 text-left text-xs font-bold uppercase tracking-[0.06em] text-ink-500;
+  }
+
+  .td {
+    @apply px-5 py-4 align-middle text-sm text-ink-700;
+  }
+}
+
+/* ==========================================================================
+   Cetak — buang elemen navigasi, biarkan tabel jadwal memenuhi kertas
+   ========================================================================== */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .kartu {
+    border-color: #d9d9d9 !important;
+    box-shadow: none !important;
+  }
+}

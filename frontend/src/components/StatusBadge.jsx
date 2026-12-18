@@ -1,43 +1,56 @@
 // Label status tindakan: Terjadwal / Berlangsung / Selesai / Dibatalkan.
-import {
-  Clock,
-  CheckCircle2,
-  XCircle,
-  PlayCircle,
-} from 'lucide-react';
+//
+// Pembedaan warna mengikuti maknanya, bukan sekadar variasi:
+//   gold  = menunggu dikerjakan      green = sedang berlangsung
+//   ink   = sudah selesai (arsip)    maroon dicoret = dibatalkan
+//
+// Catatan: "Dibatalkan" memakai maroon LEMBUT + teks dicoret, sedangkan
+// penanda Cito memakai maroon PEKAT berisi penuh — supaya keduanya tidak
+// tertukar saat dibaca sekilas di tabel jadwal.
+import { CheckCircle2, Clock, PlayCircle, XCircle } from 'lucide-react';
+
+const GAYA = {
+  Terjadwal: {
+    kelas: 'bg-gold-50 text-gold-800 border-gold-200',
+    ikon: Clock,
+    coret: false,
+  },
+  Berlangsung: {
+    kelas: 'bg-green-50 text-green-800 border-green-200',
+    ikon: PlayCircle,
+    coret: false,
+    denyut: true,
+  },
+  Selesai: {
+    kelas: 'bg-ink-100 text-ink-700 border-ink-300',
+    ikon: CheckCircle2,
+    coret: false,
+  },
+  Dibatalkan: {
+    kelas: 'bg-maroon-50 text-maroon-700 border-maroon-200',
+    ikon: XCircle,
+    coret: true,
+  },
+};
 
 export default function StatusBadge({ status }) {
-  const styles = {
-    Terjadwal: {
-      bg: 'bg-sky-50 text-sky-700 border-sky-200',
-      dot: 'bg-sky-500',
-      icon: Clock,
-    },
-    Berlangsung: {
-      bg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      dot: 'bg-emerald-500 animate-ping',
-      icon: PlayCircle,
-    },
-    Selesai: {
-      bg: 'bg-slate-100 text-slate-700 border-slate-200',
-      dot: 'bg-slate-500',
-      icon: CheckCircle2,
-    },
-    Dibatalkan: {
-      bg: 'bg-rose-50 text-rose-700 border-rose-200',
-      dot: 'bg-rose-500',
-      icon: XCircle,
-    },
-  };
-
-  const current = styles[status] || styles.Terjadwal;
+  const gaya = GAYA[status] || GAYA.Terjadwal;
+  const Ikon = gaya.ikon;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${current.bg}`}
+      className={`inline-flex items-center gap-1.5 pl-2 pr-3 py-1 rounded-full
+        text-sm font-semibold border whitespace-nowrap ${gaya.kelas}`}
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${current.dot}`} />
-      {status}
+      <span className="relative grid place-items-center w-4 h-4 shrink-0">
+        {gaya.denyut && (
+          <span className="absolute inset-0 rounded-full bg-green-400/50 animate-ping" />
+        )}
+        <Ikon className="relative w-4 h-4" />
+      </span>
+      <span className={gaya.coret ? 'line-through decoration-maroon-400' : undefined}>
+        {status}
+      </span>
     </span>
   );
 }
