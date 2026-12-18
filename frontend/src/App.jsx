@@ -564,12 +564,12 @@ export default function App() {
             type="button"
             aria-label="Tutup menu"
             onClick={() => setSidebarTerbuka(false)}
-            className="fixed inset-0 z-40 bg-green-950/60 backdrop-blur-sm lg:hidden print:hidden"
+            className="fixed inset-0 z-40 bg-maroon-950/60 backdrop-blur-sm lg:hidden print:hidden"
           />
         )}
 
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-72 bg-green-800 text-green-50 flex flex-col
+          className={`fixed inset-y-0 left-0 z-50 w-72 bg-maroon-800 text-maroon-50 flex flex-col
             transition-transform duration-200 print:hidden
             ${sidebarTerbuka ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
         >
@@ -589,7 +589,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSidebarTerbuka(false)}
-              className="lg:hidden text-green-300 hover:text-white p-1 rounded-lg"
+              className="lg:hidden text-maroon-300 hover:text-white p-1 rounded-lg"
               aria-label="Tutup menu"
             >
               <X className="w-5 h-5" />
@@ -600,7 +600,7 @@ export default function App() {
           <nav className="flex-1 overflow-y-auto px-4 pb-4 space-y-7">
             {grupNavigasi.map((grup) => (
               <div key={grup.judul}>
-                <p className="px-3 mb-2.5 text-xs font-bold uppercase tracking-[0.12em] text-green-300">
+                <p className="px-3 mb-2.5 text-xs font-bold uppercase tracking-[0.12em] text-maroon-300">
                   {grup.judul}
                 </p>
                 <div className="space-y-1">
@@ -616,15 +616,15 @@ export default function App() {
                           transition-colors cursor-pointer text-left relative
                           ${
                             aktif
-                              ? 'bg-maroon-700 text-white shadow-lift'
-                              : 'text-green-100/80 hover:text-white hover:bg-white/10'
+                              ? 'bg-maroon-600 text-white shadow-lift'
+                              : 'text-maroon-100 hover:text-white hover:bg-white/10'
                           }`}
                       >
                         {aktif && (
                           <span className="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-1 rounded-r-full bg-gold-400" />
                         )}
                         <Icon
-                          className={`w-5 h-5 shrink-0 ${aktif ? 'text-gold-300' : 'text-green-300'}`}
+                          className={`w-5 h-5 shrink-0 ${aktif ? 'text-white' : 'text-maroon-300'}`}
                         />
                         <span>{tab.label}</span>
                       </button>
@@ -640,8 +640,8 @@ export default function App() {
             <div className="flex items-center gap-2.5">
               <span className="w-2 h-2 rounded-full bg-gold-400 shrink-0" />
               <div className="leading-tight">
-                <p className="text-sm font-semibold text-green-50">Terhubung ke server RS</p>
-                <p className="text-sm text-green-300">Zona waktu WITA</p>
+                <p className="text-sm font-semibold text-maroon-50">Terhubung ke server RS</p>
+                <p className="text-sm text-maroon-300">Zona waktu WITA</p>
               </div>
             </div>
           </div>
