@@ -10,6 +10,7 @@
 //   maroon  — warna utama: tombol, menu aktif, penanda darurat (Cito)
 //   green   — keadaan positif: operasi berlangsung, selesai, kapasitas sehat
 //   gold    — keadaan menunggu: terjadwal, peringatan ringan, aksen logo
+//   blue    — satu warna pendukung di luar logo, khusus pembeda kamar operasi
 //   ink     — netral hangat kehijauan untuk teks, garis, dan sidebar gelap
 // ============================================================================
 
@@ -56,6 +57,19 @@ export default {
           800: '#6D4F1E',
           900: '#5C431D',
           950: '#352410',
+        },
+        blue: {
+          50: '#EFF5FD',
+          100: '#D8E7FA',
+          200: '#B2CDF3',
+          300: '#80ACE8',
+          400: '#4C88D6',
+          500: '#2A6BBE',
+          600: '#1D5FA8',
+          700: '#1A4C86',
+          800: '#17406E',
+          900: '#163552',
+          950: '#0D2036',
         },
         ink: {
           50: '#F7F8F7',

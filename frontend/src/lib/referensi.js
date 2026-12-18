@@ -15,7 +15,7 @@ import { createContext, useContext } from 'react';
 
 // Kelas Tailwind harus muncul sebagai teks utuh di berkas sumber agar ikut
 // ter-compile. Karena itu database hanya menyimpan token warnanya
-// ('teal'|'blue'|'indigo'|'amber') dan pemetaan ke kelas dilakukan di sini.
+// ('green'|'blue'|'maroon'|'gold'|'ink') dan pemetaan ke kelas dilakukan di sini.
 export const TOKEN_WARNA = {
   green: {
     accentBg: 'bg-green-700',
@@ -44,6 +44,15 @@ export const TOKEN_WARNA = {
     accentDot: 'bg-gold-500',
     badgeClass: 'bg-gold-100 text-gold-800 border-gold-200',
   },
+  blue: {
+    accentBg: 'bg-blue-600',
+    accentSoft: 'bg-blue-50',
+    accentTint: 'bg-blue-100',
+    accentBorder: 'border-blue-200',
+    accentText: 'text-blue-800',
+    accentDot: 'bg-blue-600',
+    badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+  },
   ink: {
     accentBg: 'bg-ink-800',
     accentSoft: 'bg-ink-50',
@@ -59,7 +68,6 @@ export const TOKEN_WARNA = {
 // BROS agar database yang sudah berjalan tidak perlu dimigrasi ulang.
 const ALIAS_TOKEN = {
   teal: 'green',
-  blue: 'ink',
   indigo: 'maroon',
   amber: 'gold',
   slate: 'ink',
