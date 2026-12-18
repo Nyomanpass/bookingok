@@ -1,6 +1,7 @@
 // Formulir pemesanan slot operasi (PRD 4.6).
 import { useState, useEffect, useMemo } from 'react';
 import {
+  Calendar,
   Clock,
   UserCheck,
   CheckCircle2,
@@ -535,7 +536,7 @@ export default function BookingFormView({
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2.5">
           {slotHours.map((h) => {
             const hourStr = formatHour(h);
             const isOccupied = occupiedHoursSet.has(h);
@@ -564,7 +565,7 @@ export default function BookingFormView({
                 type="button"
                 disabled={isOccupied}
                 onClick={() => handleChange('jamMulai', hourStr)}
-                className={`py-2.5 px-2 rounded-xl border text-center transition-all ${
+                className={`py-3 px-2 rounded-xl border text-center transition-all ${
                   isOccupied ? '' : 'cursor-pointer'
                 } ${btnClass}`}
               >
@@ -576,29 +577,40 @@ export default function BookingFormView({
         </div>
 
         {/* Rincian Pasien yang Sudah Terjadwal di Kamar Ini */}
-        <div className="pt-3 border-t border-ink-200 space-y-2">
+        <div className="pt-4 border-t border-ink-200 space-y-2.5">
           <h4 className="text-sm font-semibold text-ink-500">
             Sudah terjadwal ({existingRoomSchedules.length})
           </h4>
           {existingRoomSchedules.length === 0 ? (
-            <p className="text-sm text-ink-400 italic">
-              Belum ada tindakan terjadwal pada tanggal ini.
-            </p>
+            <div className="py-8 flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-ink-200">
+              <Calendar className="w-6 h-6 text-ink-300 mb-2" />
+              <p className="text-sm font-semibold text-ink-500">Belum ada jadwal</p>
+              <p className="text-sm text-ink-400 mt-0.5">Seluruh slot masih kosong</p>
+            </div>
           ) : (
             existingRoomSchedules.map((item) => (
               <div
                 key={item.id}
-                className="p-2.5 rounded-xl border border-ink-200 bg-ink-50 text-sm"
+                className="bg-white rounded-xl border border-ink-200 p-3.5 shadow-card"
               >
-                <div className="flex items-center justify-between font-bold text-ink-800">
-                  <span>
-                    {item.jamMulai} – {formatHour(getEndHour(item.jamMulai, item.durasiJam))} ({item.durasiJam} jam)
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+                    <span className="angka text-base font-bold text-ink-900">
+                      {item.jamMulai}–{formatHour(getEndHour(item.jamMulai, item.durasiJam))}
+                    </span>
+                    <span className="text-sm text-ink-400">{item.durasiJam} jam</span>
                   </span>
-                  <JenisBadge jenis={item.jenis} />
+                  {/* Hanya Cito yang diberi penanda — sama seperti dashboard */}
+                  {item.jenis === 'Cito' && <JenisBadge jenis={item.jenis} />}
                 </div>
-                <p className="font-semibold text-ink-900 mt-1">{item.namaPasien}</p>
-                <p className="text-maroon-700">{item.tindakan}</p>
-                <p className="text-ink-500 mt-0.5 truncate">{item.dpjp}</p>
+
+                <p className="mt-2.5 text-base font-bold text-ink-900 leading-snug">
+                  {item.namaPasien}
+                </p>
+                <p className="mt-2 text-sm font-semibold text-maroon-700 leading-snug">
+                  {item.tindakan}
+                </p>
+                <p className="text-sm text-ink-500 truncate mt-0.5">{item.dpjp}</p>
               </div>
             ))
           )}
