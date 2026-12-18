@@ -1,0 +1,30 @@
+{
+  "name": "sim-ok",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SIM-OK BROS HOSPITAL — Sistem Informasi Manajemen Booking Kamar Operasi",
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c cyan,green \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "npm run dev --workspace backend",
+    "dev:frontend": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "start": "npm run start --workspace backend",
+    "setup": "npm run db:migrate && npm run db:seed -- --demo",
+    "db:migrate": "npm run db:migrate --workspace backend --",
+    "db:seed": "npm run db:seed --workspace backend --",
+    "db:reset": "npm run db:reset --workspace backend --",
+    "lint": "npm run lint --workspaces --if-present",
+    "akun": "npm run akun --workspace backend --"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
