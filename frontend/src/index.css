@@ -52,6 +52,39 @@
 }
 
 /* ==========================================================================
+   Tabel lebar yang digeser ke samping
+   --------------------------------------------------------------------------
+   Di macOS batang gulir mendatar tersembunyi sampai disentuh, sehingga tabel
+   lebar terlihat seperti terpotong. Di sini batangnya dibuat selalu tampak.
+   ========================================================================== */
+.geser-mendatar {
+  scrollbar-width: thin;
+  scrollbar-color: theme('colors.ink.300') transparent;
+}
+
+.geser-mendatar::-webkit-scrollbar {
+  height: 12px;
+}
+
+.geser-mendatar::-webkit-scrollbar-track {
+  background: theme('colors.ink.100');
+  border-radius: 999px;
+}
+
+.geser-mendatar::-webkit-scrollbar-thumb {
+  background: theme('colors.ink.300');
+  border: 3px solid theme('colors.ink.100');
+  border-radius: 999px;
+}
+
+.geser-mendatar::-webkit-scrollbar-thumb:hover {
+  background: theme('colors.ink.400');
+}
+
+/* Teks tetap bisa diseleksi saat tidak sedang menggeser akan membuat
+   seretan menyorot teks; karena itu wadahnya memakai select-none. */
+
+/* ==========================================================================
    Cetak — buang elemen navigasi, biarkan tabel jadwal memenuhi kertas
    ========================================================================== */
 @media print {

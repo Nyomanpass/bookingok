@@ -2,6 +2,7 @@
 import { useState, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useReferensi } from '../lib/referensi.js';
+import { useGeserMendatar } from '../lib/geser.js';
 import {
   getLocalTodayString,
   formatHour,
@@ -18,6 +19,7 @@ export default function MonthlySlotCalendarView({
   onSelectDetail,
 }) {
   const { rooms, slotHours } = useReferensi();
+  const geser = useGeserMendatar();
   const [selectedRoomId, setSelectedRoomId] = useState('OK-1');
 
   const daysInMonth = useMemo(() => getDaysInMonthList(selectedMonth), [selectedMonth]);
@@ -185,8 +187,29 @@ export default function MonthlySlotCalendarView({
       </div>
 
       {/* Tabel Matriks Tanggal (1-31) x Jam Slot (07:00 - 21:00) */}
-      <div className="bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto max-h-[680px]">
+      <div className="relative bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
+        {/* Bayangan tepi — penanda masih ada kolom di arah itu */}
+        {geser.adaKiri && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-[170px] w-8 z-30
+              bg-gradient-to-r from-ink-900/12 to-transparent"
+          />
+        )}
+        {geser.adaKanan && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 z-30
+              bg-gradient-to-l from-ink-900/12 to-transparent"
+          />
+        )}
+
+        <div
+          {...geser.sifatWadah}
+          className={`overflow-x-auto max-h-[680px] select-none geser-mendatar ${
+            geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
+        >
           <table className="w-full min-w-[2820px] text-base border-collapse table-fixed">
             <thead className={`${activeRoomObj.accentHeader} text-white sticky top-0 z-20`}>
               <tr>
