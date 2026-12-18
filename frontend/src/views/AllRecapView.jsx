@@ -1,14 +1,20 @@
 // Rekapitulasi seluruh jadwal dengan penyaring dan ekspor CSV.
 import { useState, useMemo } from 'react';
 import {
-  Search,
+  AlertTriangle,
+  Calendar,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
   Download,
-  Printer,
-  Filter,
-  Trash2,
   Eye,
+  Filter,
+  Printer,
+  Search,
+  Trash2,
 } from 'lucide-react';
 import { useReferensi } from '../lib/referensi.js';
+import KartuMetrik from '../components/KartuMetrik.jsx';
 import {
   getLocalTodayString,
   formatHour,
@@ -22,7 +28,6 @@ import JenisBadge from '../components/JenisBadge.jsx';
 export default function AllRecapView({
   schedules,
   dpjpList,
-  onUpdateStatus,
   onDeleteSchedule,
   onSelectDetail,
 }) {
@@ -175,39 +180,33 @@ export default function AllRecapView({
         </div>
       </div>
 
-      {/* Toolbar Judul & Tombol Export/Print */}
-      <div className="bg-white p-5 rounded-2xl border border-ink-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
-        <div>
-          <h2 className="text-xl font-bold text-ink-900">
-            Rekapan Jadwal Tindakan Kamar Operasi
-          </h2>
-          <p className="text-sm text-ink-500 mt-0.5">
-            Rekapitulasi menyeluruh lintas kamar operasi (OK 1 – OK 4) beserta riwayat petugas &amp; email unit penginput
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            onClick={handleExportCSV}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
-          >
-            <Download className="w-4 h-4" />
-            <span>Export CSV / Excel</span>
-          </button>
-          <button
-            onClick={() => window.print()}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink-800 hover:bg-ink-900 text-white text-sm sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
-          >
-            <Printer className="w-4 h-4" />
-            <span>Cetak Jadwal</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Panel Filter Pencarian */}
-      <div className="bg-white p-4 rounded-2xl border border-ink-200 shadow-xs space-y-3 print:hidden">
-        <div className="flex items-center gap-2 text-sm font-bold text-ink-700">
-          <Filter className="w-4 h-4 text-maroon-600" />
-          <span>Filter Data Rekapan</span>
+      {/* Panel penyaring — judul kartu dibuang karena mengulang judul
+          halaman; tombol ekspor & cetak dipindah ke baris ini agar tidak
+          memakan satu kartu sendiri. */}
+      <div className="kartu p-5 space-y-4 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-base font-bold text-ink-900">
+            <Filter className="w-4 h-4 text-ink-400" />
+            <span>Penyaring</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-ink-300 bg-white hover:bg-ink-50 text-ink-700 text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>Ekspor CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-maroon-700 hover:bg-maroon-800 text-white text-sm font-semibold shadow-card transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Cetak</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
@@ -315,28 +314,48 @@ export default function AllRecapView({
         </div>
       </div>
 
-      {/* Ringkasan Angka Hasil Filter */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 print:hidden">
-        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
-          <p className="text-sm text-ink-500 font-semibold">Total Jadwal</p>
-          <p className="text-xl font-bold text-ink-900">{recapSummary.total}</p>
-        </div>
-        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
-          <p className="text-sm text-ink-500 font-semibold">Total Slot Terpakai</p>
-          <p className="text-xl font-bold text-maroon-700">{recapSummary.totalSlots} Slot</p>
-        </div>
-        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
-          <p className="text-sm text-ink-500 font-semibold">Operasi Elektif</p>
-          <p className="text-xl font-bold text-gold-700">{recapSummary.elektif}</p>
-        </div>
-        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
-          <p className="text-sm text-ink-500 font-semibold">Operasi Cito</p>
-          <p className="text-xl font-bold text-maroon-600">{recapSummary.cito}</p>
-        </div>
-        <div className="bg-white px-4 py-3 rounded-xl border border-ink-200">
-          <p className="text-sm text-ink-500 font-semibold">Selesai Dilaksanakan</p>
-          <p className="text-xl font-bold text-green-700">{recapSummary.selesai}</p>
-        </div>
+      {/* Ringkasan angka hasil penyaringan */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4 print:hidden">
+        <KartuMetrik
+          rapat
+          label="Total jadwal"
+          nilai={recapSummary.total}
+          keterangan="Sesuai penyaring aktif"
+          ikon={ClipboardList}
+          warna="ink"
+        />
+        <KartuMetrik
+          rapat
+          label="Slot terpakai"
+          nilai={recapSummary.totalSlots}
+          keterangan="1 slot = 1 jam"
+          ikon={Clock}
+          warna="maroon"
+        />
+        <KartuMetrik
+          rapat
+          label="Operasi elektif"
+          nilai={recapSummary.elektif}
+          keterangan="Tindakan terencana"
+          ikon={Calendar}
+          warna="gold"
+        />
+        <KartuMetrik
+          rapat
+          label="Operasi Cito"
+          nilai={recapSummary.cito}
+          keterangan="Kasus darurat"
+          ikon={AlertTriangle}
+          warna="maroon"
+        />
+        <KartuMetrik
+          rapat
+          label="Selesai dilaksanakan"
+          nilai={recapSummary.selesai}
+          keterangan="Pasien sudah keluar OK"
+          ikon={CheckCircle2}
+          warna="green"
+        />
       </div>
 
       {/* Tabel Rekap */}

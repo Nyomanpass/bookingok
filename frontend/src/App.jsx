@@ -767,7 +767,6 @@ export default function App() {
               <AllRecapView
                 schedules={schedules}
                 dpjpList={dpjpList}
-                onUpdateStatus={handleUpdateStatus}
                 onDeleteSchedule={handleDeleteSchedule}
                 onSelectDetail={setSelectedScheduleDetail}
               />
