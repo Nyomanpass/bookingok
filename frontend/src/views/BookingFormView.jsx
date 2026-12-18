@@ -179,7 +179,7 @@ export default function BookingFormView({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  No. Rekam Medis (RM) <span className="text-maroon-600/70">*</span>
+                  No. rekam medis <span className="text-maroon-600/70">*</span>
                 </label>
                 <input
                   type="text"
@@ -192,12 +192,12 @@ export default function BookingFormView({
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Nama Lengkap Pasien <span className="text-maroon-600/70">*</span>
+                  Nama pasien <span className="text-maroon-600/70">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Tn. Budi Santoso / Ny. Sari"
+                  placeholder="Tn. Budi Santoso"
                   value={form.namaPasien}
                   onChange={(e) => handleChange('namaPasien', e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
@@ -205,7 +205,7 @@ export default function BookingFormView({
               </div>
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Usia Pasien
+                  Usia
                 </label>
                 <input
                   type="text"
@@ -217,7 +217,7 @@ export default function BookingFormView({
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Penjamin / Pembiayaan
+                  Penjamin
                 </label>
                 <select
                   value={form.penjamin}
@@ -243,7 +243,7 @@ export default function BookingFormView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Unit Asal <span className="text-maroon-600/70">*</span>
+                  Unit asal <span className="text-maroon-600/70">*</span>
                 </label>
                 <select
                   value={form.unitAsal}
@@ -260,7 +260,7 @@ export default function BookingFormView({
 
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Sifat / Prioritas Operasi <span className="text-maroon-600/70">*</span>
+                  Prioritas <span className="text-maroon-600/70">*</span>
                 </label>
                 <div className="grid grid-cols-2 gap-2.5">
                   {['Elektif', 'Cito'].map((jenisOpt) => (
@@ -284,11 +284,11 @@ export default function BookingFormView({
 
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Diagnosis Pre-Operasi
+                  Diagnosis
                 </label>
                 <input
                   type="text"
-                  placeholder="Apendisitis Akut / Fraktur Radius Dextra"
+                  placeholder="Apendisitis Akut"
                   value={form.diagnosis}
                   onChange={(e) => handleChange('diagnosis', e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
@@ -297,12 +297,12 @@ export default function BookingFormView({
 
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Rencana Tindakan / Prosedur Operasi <span className="text-maroon-600/70">*</span>
+                  Rencana tindakan <span className="text-maroon-600/70">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Apendektomi / ORIF Plate & Screw"
+                  placeholder="Apendektomi"
                   value={form.tindakan}
                   onChange={(e) => handleChange('tindakan', e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
@@ -312,7 +312,7 @@ export default function BookingFormView({
               <div className="sm:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                   <label className="block text-sm font-medium text-ink-600">
-                    Dokter Penanggung Jawab Pelayanan (DPJP) <span className="text-maroon-600/70">*</span>
+                    Dokter penanggung jawab (DPJP) <span className="text-maroon-600/70">*</span>
                   </label>
                   <div className="flex items-center gap-3">
                     {isAdmin && (
@@ -380,7 +380,7 @@ export default function BookingFormView({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Tanggal Operasi <span className="text-maroon-600/70">*</span>
+                  Tanggal <span className="text-maroon-600/70">*</span>
                 </label>
                 <input
                   type="date"
@@ -393,7 +393,7 @@ export default function BookingFormView({
 
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Pilih Kamar Operasi <span className="text-maroon-600/70">*</span>
+                  Kamar operasi <span className="text-maroon-600/70">*</span>
                 </label>
                 <select
                   value={form.roomId}
@@ -410,7 +410,7 @@ export default function BookingFormView({
 
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Jam Mulai (Slot Awal) <span className="text-maroon-600/70">*</span>
+                  Jam mulai <span className="text-maroon-600/70">*</span>
                 </label>
                 <select
                   value={form.jamMulai}
@@ -431,7 +431,7 @@ export default function BookingFormView({
 
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                  Perkiraan Durasi Operasi <span className="text-maroon-600/70">*</span>
+                  Perkiraan durasi <span className="text-maroon-600/70">*</span>
                 </label>
                 <select
                   value={form.durasiJam}
@@ -483,11 +483,11 @@ export default function BookingFormView({
 
             <div className="mt-4">
               <label className="block text-sm font-medium text-ink-600 mb-1.5">
-                Catatan Khusus / Persiapan Alat &amp; Pre-Op
+                Catatan persiapan
               </label>
               <textarea
                 rows={2}
-                placeholder="Butuh C-Arm, siapkan implan, PRC 2 kantong, dll."
+                placeholder="Butuh C-Arm, siapkan implan"
                 value={form.catatan}
                 onChange={(e) => handleChange('catatan', e.target.value)}
                 className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
@@ -535,10 +535,6 @@ export default function BookingFormView({
           </span>
         </div>
 
-        <p className="text-sm text-ink-500">
-          Klik salah satu slot kosong di bawah untuk menjadikannya <strong>Jam Mulai</strong>:
-        </p>
-
         <div className="grid grid-cols-3 gap-2">
           {slotHours.map((h) => {
             const hourStr = formatHour(h);
@@ -581,8 +577,8 @@ export default function BookingFormView({
 
         {/* Rincian Pasien yang Sudah Terjadwal di Kamar Ini */}
         <div className="pt-3 border-t border-ink-200 space-y-2">
-          <h4 className="text-sm font-bold text-ink-700">
-            Jadwal Terisi di {form.roomId} ({existingRoomSchedules.length}):
+          <h4 className="text-sm font-semibold text-ink-500">
+            Sudah terjadwal ({existingRoomSchedules.length})
           </h4>
           {existingRoomSchedules.length === 0 ? (
             <p className="text-sm text-ink-400 italic">
@@ -602,9 +598,7 @@ export default function BookingFormView({
                 </div>
                 <p className="font-semibold text-ink-900 mt-1">{item.namaPasien}</p>
                 <p className="text-maroon-700">{item.tindakan}</p>
-                <p className="text-ink-500 mt-0.5">
-                  DPJP: {item.dpjp} • Input: {item.inputBy || '-'}
-                </p>
+                <p className="text-ink-500 mt-0.5 truncate">{item.dpjp}</p>
               </div>
             ))
           )}
