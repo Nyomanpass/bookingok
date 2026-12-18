@@ -15,7 +15,7 @@ import { createContext, useContext } from 'react';
 
 // Kelas Tailwind harus muncul sebagai teks utuh di berkas sumber agar ikut
 // ter-compile. Karena itu database hanya menyimpan token warnanya
-// ('green'|'blue'|'maroon'|'gold'|'ink') dan pemetaan ke kelas dilakukan di sini.
+// ('green'|'blue'|'plum'|'gold'|'ink') dan pemetaan ke kelas dilakukan di sini.
 export const TOKEN_WARNA = {
   green: {
     accentBg: 'bg-green-700',
@@ -56,6 +56,16 @@ export const TOKEN_WARNA = {
     accentText: 'text-blue-800',
     accentDot: 'bg-blue-600',
     badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+  },
+  plum: {
+    accentBg: 'bg-plum-600',
+    accentHeader: 'bg-plum-800',
+    accentSoft: 'bg-plum-50',
+    accentTint: 'bg-plum-100',
+    accentBorder: 'border-plum-200',
+    accentText: 'text-plum-800',
+    accentDot: 'bg-plum-600',
+    badgeClass: 'bg-plum-100 text-plum-800 border-plum-200',
   },
   ink: {
     accentBg: 'bg-ink-800',

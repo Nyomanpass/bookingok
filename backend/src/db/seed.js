@@ -35,7 +35,7 @@ const paksa = argumen.includes('--force');
 const KAMAR = [
   ['OK-1', 'Kamar Operasi 1 (OK 1)', 'OK 1', 'Bedah Umum & Digestif', 'green', 1],
   ['OK-2', 'Kamar Operasi 2 (OK 2)', 'OK 2', 'Bedah Ortopedi & Saraf', 'blue', 2],
-  ['OK-3', 'Kamar Operasi 3 (OK 3)', 'OK 3', 'Obsgyn & Bedah Anak', 'maroon', 3],
+  ['OK-3', 'Kamar Operasi 3 (OK 3)', 'OK 3', 'Obsgyn & Bedah Anak', 'plum', 3],
   ['OK-4', 'Kamar Operasi 4 (OK 4)', 'OK 4', 'THT, Mata & Bedah Cito', 'gold', 4],
 ];
 
