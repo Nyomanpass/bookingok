@@ -742,11 +742,6 @@ export default function App() {
                 onChangeDate={setSelectedDate}
                 onUpdateStatus={handleUpdateStatus}
                 onSelectDetail={setSelectedScheduleDetail}
-                onOpenBooking={() => {
-                  setBookingPrefill(null);
-                  setActiveTab('booking');
-                }}
-                onQuickBookSlot={handleQuickBookSlot}
               />
             )}
 
