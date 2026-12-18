@@ -512,37 +512,30 @@ export default function App() {
     dashboard: {
       jejak: 'Aktivitas / Dashboard',
       judul: 'Dashboard kamar operasi',
-      deskripsi: `Pantau seluruh jadwal ${referensi.rooms[0]?.shortName} – ${referensi.rooms[referensi.rooms.length - 1]?.shortName} pada tanggal terpilih.`,
     },
     calendar: {
       jejak: 'Aktivitas / Kalender slot',
       judul: 'Kalender slot bulanan',
-      deskripsi: 'Lihat ketersediaan slot satu bulan penuh untuk tiap kamar operasi.',
     },
     booking: {
       jejak: 'Aktivitas / Booking operasi',
       judul: 'Booking operasi baru',
-      deskripsi: 'Ajukan jadwal tindakan. Slot yang bentrok ditolak otomatis oleh sistem.',
     },
     'rekap-semua': {
       jejak: 'Rekapitulasi / Rekap jadwal',
       judul: 'Rekapitulasi jadwal operasi',
-      deskripsi: 'Saring, cetak, dan ekspor riwayat jadwal seluruh kamar operasi.',
     },
     'rekap-kamar': {
       jejak: 'Rekapitulasi / Rekap per kamar',
       judul: 'Rekapitulasi per kamar operasi',
-      deskripsi: 'Bandingkan beban dan tingkat pemakaian masing-masing kamar.',
     },
     'master-dpjp': {
       jejak: 'Administrasi / Master DPJP',
       judul: 'Master data DPJP',
-      deskripsi: 'Kelola daftar Dokter Penanggung Jawab Pelayanan yang bisa dipilih di formulir booking.',
     },
     'akun-unit': {
       jejak: 'Administrasi / Akun unit',
       judul: 'Akun email unit',
-      deskripsi: 'Kelola akses petugas tiap unit ke sistem penjadwalan.',
     },
   };
 
@@ -712,7 +705,6 @@ export default function App() {
               <div className="min-w-0">
                 <span className="eyebrow">{halaman.jejak}</span>
                 <h1 className="mt-3 text-3xl font-extrabold text-ink-900">{halaman.judul}</h1>
-                <p className="mt-2 text-base text-ink-500 max-w-3xl">{halaman.deskripsi}</p>
               </div>
 
               {activeTab !== 'booking' && (
