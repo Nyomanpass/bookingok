@@ -89,7 +89,11 @@ export default function BilahGeser({ ukuran, geserKe, geserSejauh, adaKiri, adaK
     'disabled:cursor-not-allowed cursor-pointer transition-colors';
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3 border-t border-ink-200 bg-ink-50">
+    <div
+      className="sticky bottom-0 z-30 flex items-center gap-3 px-4 py-3
+        rounded-b-2xl border-t border-ink-200 bg-ink-50/95 backdrop-blur
+        supports-[backdrop-filter]:bg-ink-50/80"
+    >
       <button
         type="button"
         onClick={() => geserSejauh(-tampak * 0.8)}

@@ -188,7 +188,7 @@ export default function MonthlySlotCalendarView({
       </div>
 
       {/* Tabel Matriks Tanggal (1-31) x Jam Slot (07:00 - 21:00) */}
-      <div className="relative bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
+      <div className="relative bg-white rounded-2xl border border-ink-200 shadow-xs">
         {/* Bayangan tepi — penanda masih ada kolom di arah itu */}
         {geser.adaKiri && (
           <div
@@ -208,12 +208,12 @@ export default function MonthlySlotCalendarView({
         <div
           {...geser.sifatWadah}
           id="matriks-slot"
-          className={`overflow-x-auto max-h-[680px] select-none geser-mendatar ${
+          className={`overflow-x-auto rounded-t-2xl select-none geser-mendatar ${
             geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
           <table className="w-full min-w-[2820px] text-base border-collapse table-fixed">
-            <thead className={`${activeRoomObj.accentHeader} text-white sticky top-0 z-20`}>
+            <thead className={`${activeRoomObj.accentHeader} text-white`}>
               <tr>
                 <th className={`py-4 px-4 text-left text-base font-semibold sticky left-0 z-30 w-[170px] border-r border-white/20 ${activeRoomObj.accentHeader}`}>
                   Tanggal
