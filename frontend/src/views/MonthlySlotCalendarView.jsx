@@ -103,12 +103,21 @@ export default function MonthlySlotCalendarView({
               <button
                 key={room.id}
                 onClick={() => setSelectedRoomId(room.id)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${
-                  selectedRoomId === room.id
-                    ? `${room.accentBg} text-white shadow-xs`
-                    : 'text-ink-600 hover:text-ink-900'
-                }`}
+                title={`${room.name} — ${room.specialty}`}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold
+                  transition-all cursor-pointer ${
+                    selectedRoomId === room.id
+                      ? `${room.accentHeader} text-white shadow-card`
+                      : 'text-ink-600 hover:text-ink-900 hover:bg-white'
+                  }`}
               >
+                {/* Titik warna tetap tampil walau kamar belum dipilih, supaya
+                    terlihat kamar mana berwarna apa — sama seperti di dashboard. */}
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    selectedRoomId === room.id ? 'bg-white' : room.accentDot
+                  }`}
+                />
                 {room.shortName}
               </button>
             ))}
@@ -178,22 +187,22 @@ export default function MonthlySlotCalendarView({
       {/* Tabel Matriks Tanggal (1-31) x Jam Slot (07:00 - 21:00) */}
       <div className="bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto max-h-[680px]">
-          <table className="w-full text-sm border-collapse">
-            <thead className="bg-ink-100 text-ink-700 sticky top-0 z-20 border-b border-ink-300">
+          <table className="w-full min-w-[1700px] text-sm border-collapse table-fixed">
+            <thead className={`${activeRoomObj.accentHeader} text-white sticky top-0 z-20`}>
               <tr>
-                <th className="py-4 px-4 text-left text-sm font-semibold sticky left-0 z-30 bg-ink-100 min-w-[130px] border-r border-ink-300">
+                <th className={`py-4 px-4 text-left text-sm font-semibold sticky left-0 z-30 w-[165px] border-r border-white/20 ${activeRoomObj.accentHeader}`}>
                   Tanggal
                 </th>
                 {slotHours.map((h) => (
                   <th
                     key={h}
-                    className="py-2.5 px-1.5 text-center text-sm font-semibold min-w-[76px] border-r border-ink-200"
+                    className="py-2.5 px-1.5 text-center text-sm font-semibold border-r border-white/15"
                   >
                     <div>{formatHour(h)}</div>
-                    <div className="text-xs font-normal text-ink-600">s/d {formatHour(h + 1)}</div>
+                    <div className="text-xs font-normal text-white/70">s/d {formatHour(h + 1)}</div>
                   </th>
                 ))}
-                <th className="py-2.5 px-3 text-center text-sm font-semibold bg-ink-200 min-w-[86px]">
+                <th className="py-2.5 px-3 text-center text-sm font-semibold w-[92px] bg-black/15">
                   Sisa Slot
                 </th>
               </tr>

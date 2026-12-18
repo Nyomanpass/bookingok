@@ -19,6 +19,7 @@ import { createContext, useContext } from 'react';
 export const TOKEN_WARNA = {
   green: {
     accentBg: 'bg-green-700',
+    accentHeader: 'bg-green-800',
     accentSoft: 'bg-green-50',
     accentTint: 'bg-green-100',
     accentBorder: 'border-green-200',
@@ -28,6 +29,7 @@ export const TOKEN_WARNA = {
   },
   maroon: {
     accentBg: 'bg-maroon-700',
+    accentHeader: 'bg-maroon-800',
     accentSoft: 'bg-maroon-50',
     accentTint: 'bg-maroon-100',
     accentBorder: 'border-maroon-200',
@@ -37,6 +39,7 @@ export const TOKEN_WARNA = {
   },
   gold: {
     accentBg: 'bg-gold-600',
+    accentHeader: 'bg-gold-800',
     accentSoft: 'bg-gold-50',
     accentTint: 'bg-gold-100',
     accentBorder: 'border-gold-200',
@@ -46,6 +49,7 @@ export const TOKEN_WARNA = {
   },
   blue: {
     accentBg: 'bg-blue-600',
+    accentHeader: 'bg-blue-800',
     accentSoft: 'bg-blue-50',
     accentTint: 'bg-blue-100',
     accentBorder: 'border-blue-200',
@@ -55,6 +59,7 @@ export const TOKEN_WARNA = {
   },
   ink: {
     accentBg: 'bg-ink-800',
+    accentHeader: 'bg-ink-800',
     accentSoft: 'bg-ink-50',
     accentTint: 'bg-ink-100',
     accentBorder: 'border-ink-300',
