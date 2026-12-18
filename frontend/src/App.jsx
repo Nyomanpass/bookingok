@@ -32,6 +32,8 @@ import {
   X,
   CalendarDays,
   Users,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 import { ApiError, api, pesanGalat } from './lib/api.js';
@@ -99,8 +101,9 @@ export default function App() {
   // Navigasi Tab Utama
   const [activeTab, setActiveTab] = useState('dashboard');
 
-  // Sidebar pada layar kecil (di layar lebar selalu tampil)
+  // Sidebar: laci pada layar kecil, dan bisa diringkas jadi rel ikon di layar lebar
   const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
+  const [sidebarRingkas, setSidebarRingkas] = useState(false);
 
   // Tanggal terpilih pada Dashboard Harian
   const [selectedDate, setSelectedDate] = useState(getLocalTodayString(0));
@@ -563,40 +566,69 @@ export default function App() {
 
         <aside
           className={`fixed inset-y-0 left-0 z-50 w-72 bg-maroon-800 text-maroon-50 flex flex-col
-            transition-transform duration-200 print:hidden
+            transition-[transform,width] duration-200 print:hidden
+            ${sidebarRingkas ? 'lg:w-[5.5rem]' : 'lg:w-72'}
             ${sidebarTerbuka ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}
         >
           {/* Kepala sidebar — logo RS */}
-          <div className="px-6 pt-6 pb-7 flex items-start justify-between gap-3">
+          <div
+            className={`px-6 pt-6 pb-7 flex items-start justify-between gap-3
+              ${sidebarRingkas ? 'lg:px-3 lg:flex-col lg:items-center lg:gap-3' : ''}`}
+          >
             <div className="flex items-center gap-3">
               <div className="bg-white rounded-xl px-2.5 py-2 shadow-lift shrink-0">
                 <BrosHospitalLogo size="sm" />
               </div>
-              <div className="leading-tight">
-                <p className="text-base font-bold text-white tracking-tight">BROS Hospital</p>
-                <p className="text-xs text-gold-300 font-semibold tracking-[0.1em] uppercase">
+              <div className={`leading-tight ${sidebarRingkas ? 'lg:hidden' : ''}`}>
+                <p className="text-lg font-semibold text-white tracking-tight">BROS Hospital</p>
+                <p className="text-sm text-gold-300 font-semibold tracking-[0.1em] uppercase">
                   SIM-OK
                 </p>
               </div>
             </div>
+
+            {/* Layar kecil: tutup laci. Layar lebar: ringkas / lebarkan sidebar */}
             <button
               type="button"
               onClick={() => setSidebarTerbuka(false)}
-              className="lg:hidden text-maroon-300 hover:text-white p-1 rounded-lg"
+              className="lg:hidden text-maroon-300 hover:text-white p-1 rounded-lg cursor-pointer"
               aria-label="Tutup menu"
             >
               <X className="w-5 h-5" />
             </button>
+            <button
+              type="button"
+              onClick={() => setSidebarRingkas((v) => !v)}
+              title={sidebarRingkas ? 'Lebarkan menu' : 'Ringkas menu'}
+              aria-label={sidebarRingkas ? 'Lebarkan menu' : 'Ringkas menu'}
+              aria-expanded={!sidebarRingkas}
+              className="hidden lg:grid place-items-center w-9 h-9 rounded-lg text-maroon-200
+                hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+            >
+              {sidebarRingkas ? (
+                <ChevronRight className="w-5 h-5" />
+              ) : (
+                <ChevronLeft className="w-5 h-5" />
+              )}
+            </button>
           </div>
 
           {/* Daftar menu */}
-          <nav className="flex-1 overflow-y-auto px-4 pb-4 space-y-7">
+          <nav
+            className={`flex-1 overflow-y-auto px-4 pb-4 space-y-7
+              ${sidebarRingkas ? 'lg:px-3 lg:space-y-4' : ''}`}
+          >
             {grupNavigasi.map((grup) => (
               <div key={grup.judul}>
-                <p className="px-3 mb-2.5 text-xs font-bold uppercase tracking-[0.12em] text-maroon-300">
+                <p
+                  className={`px-3 mb-2.5 text-sm font-medium uppercase tracking-[0.08em] text-maroon-200
+                    ${sidebarRingkas ? 'lg:hidden' : ''}`}
+                >
                   {grup.judul}
                 </p>
-                <div className="space-y-1">
+                {/* Saat diringkas, judul grup diganti garis pemisah tipis */}
+                {sidebarRingkas && <span className="hidden lg:block mx-2 mb-3 h-px bg-white/10" />}
+                <div className="space-y-1.5">
                   {grup.item.map((tab) => {
                     const Icon = tab.icon;
                     const aktif = activeTab === tab.id;
@@ -605,8 +637,10 @@ export default function App() {
                         key={tab.id}
                         type="button"
                         onClick={() => bukaTab(tab.id)}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold
+                        title={sidebarRingkas ? tab.label : undefined}
+                        className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-base leading-6 font-medium
                           transition-colors cursor-pointer text-left relative
+                          ${sidebarRingkas ? 'lg:justify-center lg:px-0' : ''}
                           ${
                             aktif
                               ? 'bg-maroon-600 text-white shadow-lift'
@@ -614,12 +648,15 @@ export default function App() {
                           }`}
                       >
                         {aktif && (
-                          <span className="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-1 rounded-r-full bg-gold-400" />
+                          <span
+                            className={`absolute left-0 top-1/2 -translate-y-1/2 h-7 w-1 rounded-r-full bg-gold-400
+                              ${sidebarRingkas ? 'lg:hidden' : ''}`}
+                          />
                         )}
                         <Icon
-                          className={`w-5 h-5 shrink-0 ${aktif ? 'text-white' : 'text-maroon-300'}`}
+                          className={`w-[22px] h-[22px] shrink-0 ${aktif ? 'text-white' : 'text-maroon-300'}`}
                         />
-                        <span>{tab.label}</span>
+                        <span className={sidebarRingkas ? 'lg:hidden' : ''}>{tab.label}</span>
                       </button>
                     );
                   })}
@@ -629,10 +666,13 @@ export default function App() {
           </nav>
 
           {/* Kaki sidebar — keterangan zona waktu */}
-          <div className="px-6 py-5 border-t border-white/10">
-            <div className="flex items-center gap-2.5">
+          <div className={`px-6 py-5 border-t border-white/10 ${sidebarRingkas ? 'lg:px-3' : ''}`}>
+            <div
+              className={`flex items-center gap-2.5 ${sidebarRingkas ? 'lg:justify-center' : ''}`}
+              title={sidebarRingkas ? 'Terhubung ke server RS — zona waktu WITA' : undefined}
+            >
               <span className="w-2 h-2 rounded-full bg-gold-400 shrink-0" />
-              <div className="leading-tight">
+              <div className={`leading-6 ${sidebarRingkas ? 'lg:hidden' : ''}`}>
                 <p className="text-sm font-semibold text-maroon-50">Terhubung ke server RS</p>
                 <p className="text-sm text-maroon-300">Zona waktu WITA</p>
               </div>
@@ -643,7 +683,10 @@ export default function App() {
         {/* ================================================================
             AREA KONTEN
         ================================================================ */}
-        <div className="lg:pl-72 flex flex-col min-h-screen">
+        <div
+          className={`flex flex-col min-h-screen transition-[padding] duration-200
+            ${sidebarRingkas ? 'lg:pl-[5.5rem]' : 'lg:pl-72'}`}
+        >
           {/* Bilah atas */}
           <header className="sticky top-0 z-30 bg-ink-50/90 backdrop-blur border-b border-ink-200/70 print:hidden">
             <div className="px-5 sm:px-8 py-4 flex items-center justify-between gap-4">

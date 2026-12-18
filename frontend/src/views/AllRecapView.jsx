@@ -10,6 +10,8 @@ import {
   Eye,
   Filter,
   Printer,
+  RotateCcw,
+  MoveHorizontal,
   Search,
   Trash2,
 } from 'lucide-react';
@@ -23,6 +25,8 @@ import {
 } from '../lib/waktu.js';
 import BrosHospitalLogo from '../components/BrosHospitalLogo.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
+import BilahGeser from '../components/BilahGeser.jsx';
+import { useGeserMendatar } from '../lib/geser.js';
 import JenisBadge from '../components/JenisBadge.jsx';
 
 export default function AllRecapView({
@@ -32,6 +36,7 @@ export default function AllRecapView({
   onSelectDetail,
 }) {
   const { rooms, units } = useReferensi();
+  const geser = useGeserMendatar();
   const [dateFrom, setDateFrom] = useState(getLocalTodayString(-7));
   const [dateTo, setDateTo] = useState(getLocalTodayString(7));
   const [roomFilter, setRoomFilter] = useState('ALL');
@@ -154,7 +159,7 @@ export default function AllRecapView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       {/* Header Kop Resmi Khusus Saat Dicetak */}
       <div className="hidden print:block border-b-2 border-ink-900 pb-3 mb-4">
         <div className="flex items-center justify-between gap-4">
@@ -180,14 +185,15 @@ export default function AllRecapView({
         </div>
       </div>
 
-      {/* Panel penyaring — judul kartu dibuang karena mengulang judul
-          halaman; tombol ekspor & cetak dipindah ke baris ini agar tidak
-          memakan satu kartu sendiri. */}
-      <div className="kartu p-5 space-y-4 print:hidden">
+      {/* Penyaring dan tindakan laporan */}
+      <div className="kartu p-4 sm:p-5 space-y-5 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-base font-bold text-ink-900">
-            <Filter className="w-4 h-4 text-ink-400" />
-            <span>Penyaring</span>
+          <div className="flex items-center gap-3">
+            <span className="rounded-xl bg-maroon-50 p-2.5 text-maroon-700"><Filter className="w-5 h-5" /></span>
+            <div>
+              <h2 className="text-base font-bold text-ink-900">Penyaring</h2>
+              <p className="mt-0.5 text-sm text-ink-500">Atur periode dan kriteria jadwal operasi.</p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <button
@@ -209,37 +215,40 @@ export default function AllRecapView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 border-t border-ink-100 pt-5">
           <div>
-            <label className="block text-sm font-semibold text-ink-500 mb-1">
+            <label htmlFor="rekap-from" className="block text-sm font-semibold text-ink-600 mb-2">
               Dari Tanggal
             </label>
             <input
               type="date"
+              id="rekap-from"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium"
+              className="min-w-0 w-full h-11 px-3 rounded-xl border border-ink-200 text-sm font-medium focus:border-maroon-500 focus:ring-2 focus:ring-maroon-100"
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-ink-500 mb-1">
+            <label htmlFor="rekap-to" className="block text-sm font-semibold text-ink-600 mb-2">
               Sampai Tanggal
             </label>
             <input
               type="date"
+              id="rekap-to"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium"
+              className="min-w-0 w-full h-11 px-3 rounded-xl border border-ink-200 text-sm font-medium focus:border-maroon-500 focus:ring-2 focus:ring-maroon-100"
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-ink-500 mb-1">
+            <label htmlFor="rekap-room" className="block text-sm font-semibold text-ink-600 mb-2">
               Kamar Operasi
             </label>
             <select
+              id="rekap-room"
               value={roomFilter}
               onChange={(e) => setRoomFilter(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium bg-white"
+              className="min-w-0 w-full h-11 px-3 rounded-xl border border-ink-200 text-sm font-medium focus:border-maroon-500 focus:ring-2 focus:ring-maroon-100 bg-white"
             >
               <option value="ALL">Semua Kamar (OK 1–4)</option>
               {rooms.map((r) => (
@@ -250,13 +259,14 @@ export default function AllRecapView({
             </select>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-ink-500 mb-1">
+            <label htmlFor="rekap-unit" className="block text-sm font-semibold text-ink-600 mb-2">
               Unit Asal
             </label>
             <select
+              id="rekap-unit"
               value={unitFilter}
               onChange={(e) => setUnitFilter(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium bg-white"
+              className="min-w-0 w-full h-11 px-3 rounded-xl border border-ink-200 text-sm font-medium focus:border-maroon-500 focus:ring-2 focus:ring-maroon-100 bg-white"
             >
               <option value="ALL">Semua Unit Asal</option>
               {units.map((u) => (
@@ -267,13 +277,14 @@ export default function AllRecapView({
             </select>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-ink-500 mb-1">
+            <label htmlFor="rekap-doctor" className="block text-sm font-semibold text-ink-600 mb-2">
               DPJP
             </label>
             <select
+              id="rekap-doctor"
               value={doctorFilter}
               onChange={(e) => setDoctorFilter(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium bg-white"
+              className="min-w-0 w-full h-11 px-3 rounded-xl border border-ink-200 text-sm font-medium focus:border-maroon-500 focus:ring-2 focus:ring-maroon-100 bg-white"
             >
               <option value="ALL">Semua DPJP</option>
               {uniqueDoctors.map((doc) => (
@@ -284,13 +295,14 @@ export default function AllRecapView({
             </select>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-ink-500 mb-1">
+            <label htmlFor="rekap-status" className="block text-sm font-semibold text-ink-600 mb-2">
               Status
             </label>
             <select
+              id="rekap-status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium bg-white"
+              className="min-w-0 w-full h-11 px-3 rounded-xl border border-ink-200 text-sm font-medium focus:border-maroon-500 focus:ring-2 focus:ring-maroon-100 bg-white"
             >
               <option value="ALL">Semua Status</option>
               <option value="Terjadwal">Terjadwal</option>
@@ -302,15 +314,29 @@ export default function AllRecapView({
         </div>
 
         {/* Pencarian Teks Cepat */}
-        <div className="relative">
+        <div className="flex flex-col sm:flex-row gap-3 border-t border-ink-100 pt-4">
+        <div className="relative flex-1 min-w-0">
           <Search className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Cari No. RM, Nama Pasien, Tindakan, DPJP, atau Petugas/Email Penginput..."
+            aria-label="Cari jadwal"
+            placeholder="Cari pasien, No. RM, tindakan, DPJP, atau petugas…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-ink-300 text-sm sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+            className="w-full h-11 pl-10 pr-4 py-2 rounded-xl border border-ink-300 text-sm sm:text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
           />
+        </div>
+        <button type="button" onClick={() => {
+          setDateFrom(getLocalTodayString(-7));
+          setDateTo(getLocalTodayString(7));
+          setRoomFilter('ALL');
+          setUnitFilter('ALL');
+          setDoctorFilter('ALL');
+          setStatusFilter('ALL');
+          setSearchQuery('');
+        }} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-ink-200 px-4 text-sm font-semibold text-ink-600 hover:bg-ink-50">
+          <RotateCcw className="h-4 w-4" /> Reset penyaring
+        </button>
         </div>
       </div>
 
@@ -359,11 +385,19 @@ export default function AllRecapView({
       </div>
 
       {/* Tabel Rekap */}
-      <div className="bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+      <div className="min-w-0 bg-white rounded-2xl border border-ink-200 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 print:hidden">
+          <h2 className="font-bold text-ink-900">Daftar jadwal <span className="ml-2 rounded-full bg-maroon-50 px-2.5 py-1 text-sm text-maroon-700">{filteredSchedules.length}</span></h2>
+          <p className="flex items-center gap-2 text-xs text-ink-500"><MoveHorizontal className="h-4 w-4" /> Geser tabel atau gunakan bilah di bawah</p>
+        </div>
+        <div {...geser.sifatWadah} id="tabel-rekap" tabIndex={0} role="region" aria-label="Tabel rekap jadwal operasi, dapat digeser mendatar"
+          className={`overflow-x-auto geser-mendatar select-none print:overflow-visible ${geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'}`}>
+          <table className="rekap-table w-full min-w-[1920px] table-fixed text-left border-collapse">
+            <colgroup>
+              {[200, 100, 240, 190, 300, 220, 250, 120, 180, 120].map((width, index) => <col key={index} style={{ width }} />)}
+            </colgroup>
             <thead>
-              <tr className="bg-white border-b border-ink-200 text-sm font-semibold text-ink-500">
+              <tr className="bg-ink-50 border-y border-ink-200 text-sm font-semibold text-ink-600">
                 <th className="py-4 px-5">Tanggal &amp; Slot</th>
                 <th className="py-4 px-4">Kamar</th>
                 <th className="py-4 px-5">Pasien &amp; No. RM</th>
@@ -376,7 +410,7 @@ export default function AllRecapView({
                 <th className="py-4 px-5 text-right print:hidden">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-200 text-base">
+            <tbody className="divide-y divide-ink-100 text-sm">
               {filteredSchedules.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-12 text-center text-ink-500">
@@ -406,21 +440,21 @@ export default function AllRecapView({
                       </td>
                       <td className="py-4 px-5">
                         <div className="font-bold text-ink-900">{item.namaPasien}</div>
-                        <div className="text-sm font-mono text-ink-500">
+                        <div className="text-xs font-mono text-ink-500 mt-1">
                           RM: {item.noRM} • {item.usia}
                         </div>
                       </td>
                       <td className="py-4 px-5 text-sm text-ink-700">{item.unitAsal}</td>
                       <td className="py-4 px-5 max-w-xs">
                         <div className="font-semibold text-maroon-800">{item.tindakan}</div>
-                        <div className="text-sm text-ink-500 truncate">{item.diagnosis}</div>
+                        <div className="text-sm text-ink-500 mt-1 line-clamp-2" title={item.diagnosis}>{item.diagnosis}</div>
                       </td>
                       <td className="py-4 px-5 text-sm">
                         <div className="font-semibold text-ink-800">{item.dpjp}</div>
                       </td>
                       <td className="py-4 px-5 text-sm">
                         <div className="font-semibold text-ink-800">{item.inputBy || '-'}</div>
-                        <div className="text-sm text-ink-500">
+                        <div className="text-xs text-ink-500 mt-1 break-words">
                           {item.inputEmail || item.inputUnit || ''}
                         </div>
                       </td>
@@ -455,6 +489,8 @@ export default function AllRecapView({
             </tbody>
           </table>
         </div>
+        <BilahGeser controlsId="tabel-rekap" ukuran={geser.ukuran} geserKe={geser.geserKe}
+          geserSejauh={geser.geserSejauh} adaKiri={geser.adaKiri} adaKanan={geser.adaKanan} />
       </div>
     </div>
   );

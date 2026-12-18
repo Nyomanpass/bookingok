@@ -1,6 +1,8 @@
 // Pengelolaan akun email unit — khusus Admin (PRD 6.5).
 import { useState } from 'react';
-import { Trash2, UserPlus } from 'lucide-react';
+import { Trash2, UserPlus, Search } from 'lucide-react';
+import BilahGeser from '../components/BilahGeser.jsx';
+import { useGeserMendatar } from '../lib/geser.js';
 import { useReferensi } from '../lib/referensi.js';
 
 export default function UnitUsersManagementView({
@@ -10,7 +12,13 @@ export default function UnitUsersManagementView({
   onToggleUser,
   onDeleteUser,
 }) {
+  const geser = useGeserMendatar();
   const { units } = useReferensi();
+  const [searchTerm, setSearchTerm] = useState('');
+  const query = searchTerm.trim().toLowerCase();
+  const filteredUsers = unitUsers.filter((user) =>
+    [user.email, user.unitAsal, user.petugasName].some((value) => (value || '').toLowerCase().includes(query))
+  );
   const [email, setEmail] = useState('');
   const [petugasName, setPetugasName] = useState('');
   const [unitAsal, setUnitAsal] = useState(units[0]);
@@ -39,48 +47,45 @@ export default function UnitUsersManagementView({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <div className="min-w-0 space-y-5">
       {/* Form Tambah Akun Email Unit */}
-      <div className="bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
-        <div className="bg-maroon-900 text-white px-5 py-4">
+      <div className="kartu min-w-0">
+        <div className="px-5 py-4 border-b border-ink-100 text-ink-900">
           <h2 className="text-lg font-bold flex items-center gap-2">
-            <UserPlus className="w-5 h-5 text-maroon-300" />
-            Buat Akun Email Unit Baru
+            <UserPlus className="w-5 h-5 text-maroon-700" />
+            Tambah Akun
           </h2>
-          <p className="text-sm text-maroon-200 mt-0.5">
-            Daftarkan akun email resmi untuk masing-masing unit asal RS
-          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {formError && (
-            <div className="p-3 rounded-xl bg-maroon-50 border border-maroon-200 text-maroon-700 text-sm font-semibold">
+            <div role="alert" className="md:col-span-2 xl:col-span-3 p-3 rounded-xl bg-maroon-50 border border-maroon-200 text-maroon-700 text-sm font-semibold">
               {formError}
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-bold text-ink-700 mb-1">
+            <label htmlFor="tabel-akun-unit-field-1" className="block text-sm font-semibold text-ink-600 mb-2">
               Email Unit <span className="text-maroon-500">*</span>
             </label>
-            <input
+            <input id="tabel-akun-unit-field-1"
               type="email"
               required
               placeholder="Contoh: poli.mata@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
+              className="min-w-0 w-full h-12 px-3 rounded-xl border border-ink-200 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-ink-700 mb-1">
-              Unit Asal / Ruangan <span className="text-maroon-500">*</span>
+            <label htmlFor="tabel-akun-unit-field-2" className="block text-sm font-semibold text-ink-600 mb-2">
+              Unit Asal <span className="text-maroon-500">*</span>
             </label>
-            <select
+            <select id="tabel-akun-unit-field-2"
               value={unitAsal}
               onChange={(e) => setUnitAsal(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
+              className="min-w-0 w-full h-12 px-3 rounded-xl border border-ink-200 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
             >
               <option value="Instalasi Bedah Sentral (OK)">Instalasi Bedah Sentral (OK)</option>
               {units.map((u) => (
@@ -92,101 +97,112 @@ export default function UnitUsersManagementView({
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-ink-700 mb-1">
-              Nama PIC / Petugas Unit <span className="text-maroon-500">*</span>
+            <label htmlFor="tabel-akun-unit-field-3" className="block text-sm font-semibold text-ink-600 mb-2">
+              Nama Petugas <span className="text-maroon-500">*</span>
             </label>
-            <input
+            <input id="tabel-akun-unit-field-3"
               type="text"
               required
               placeholder="Contoh: Ns. Ni Putu Eka, S.Kep"
               value={petugasName}
               onChange={(e) => setPetugasName(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
+              className="min-w-0 w-full h-12 px-3 rounded-xl border border-ink-200 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="contents">
             <div>
-              <label className="block text-sm font-bold text-ink-700 mb-1">
-                Peran Akses
+              <label htmlFor="tabel-akun-unit-field-4" className="block text-sm font-semibold text-ink-600 mb-2">
+                Peran
               </label>
-              <select
+              <select id="tabel-akun-unit-field-4"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-ink-300 text-sm font-semibold bg-white"
+                className="min-w-0 w-full h-12 px-3 rounded-xl border border-ink-200 text-base font-semibold bg-white"
               >
                 <option value="unit">Unit Asal</option>
                 <option value="admin">Admin OK / IT</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-bold text-ink-700 mb-1">
+              <label htmlFor="tabel-akun-unit-field-5" className="block text-sm font-semibold text-ink-600 mb-2">
                 Password <span className="text-maroon-500">*</span>
               </label>
-              <input
-                type="text"
+              <input id="tabel-akun-unit-field-5"
+                type="password"
+                autoComplete="new-password"
                 required
                 placeholder="Password unit"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-ink-300 text-sm"
+                className="min-w-0 w-full h-12 px-3 rounded-xl border border-ink-200 text-base"
               />
             </div>
           </div>
 
+          <div className="md:col-span-2 xl:col-span-3 flex justify-end border-t border-ink-100 pt-4">
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-maroon-600 hover:bg-maroon-700 text-white font-bold text-sm shadow-xs transition-all cursor-pointer"
+            className="w-full sm:w-auto px-5 py-3 rounded-xl bg-maroon-600 hover:bg-maroon-700 text-white font-bold text-sm shadow-xs transition-all cursor-pointer"
           >
-            Simpan Akun Email Unit
+            Simpan Akun
           </button>
+          </div>
         </form>
       </div>
 
       {/* Daftar Akun Email Unit Terdaftar */}
-      <div className="lg:col-span-2 bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
-        <div className="px-6 py-4 border-b border-ink-200 flex items-center justify-between">
+      <div className="kartu min-w-0">
+        <div className="px-6 py-4 border-b border-ink-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold text-ink-900">
-              Daftar Akun Email Unit Rumah Sakit ({unitUsers.length} Akun)
+              Daftar Akun <span className="ml-2 rounded-full bg-maroon-50 px-2.5 py-1 text-sm text-maroon-700">{filteredUsers.length}</span>
             </h3>
-            <p className="text-sm text-ink-500">
-              Setiap transaksi booking otomatis mencatat email unit &amp; nama PIC penginput
-            </p>
+          </div>
+          <div className="relative w-full sm:w-80">
+            <Search className="w-4 h-4 text-ink-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input type="search" aria-label="Cari akun unit" placeholder="Cari akun…" value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full h-12 pl-9 pr-3 rounded-xl border border-ink-200 text-base" />
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div {...geser.sifatWadah} id="tabel-akun-unit" role="region" aria-label="Daftar akun unit" tabIndex={0}
+          className={`overflow-x-auto geser-mendatar select-none ${geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'}`}>
+          <table className="w-full min-w-[1240px] table-fixed text-left border-collapse">
+            <colgroup>
+              {[290, 240, 240, 130, 130, 210].map((width, index) => <col key={index} style={{ width }} />)}
+            </colgroup>
             <thead>
-              <tr className="bg-white border-b border-ink-200 text-sm font-semibold text-ink-500">
+              <tr className="bg-ink-50 border-b border-ink-200 text-sm font-semibold text-ink-600">
                 <th className="py-4 px-5">Email Unit</th>
                 <th className="py-4 px-5">Unit Asal</th>
-                <th className="py-4 px-5">PIC Petugas</th>
-                <th className="py-4 px-4">Role</th>
+                <th className="py-4 px-5">Petugas</th>
+                <th className="py-4 px-4">Peran</th>
                 <th className="py-4 px-4">Status</th>
                 <th className="py-4 px-5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-200 text-base">
-              {unitUsers.map((u) => {
+            <tbody className="divide-y divide-ink-100 text-base">
+              {filteredUsers.length === 0 && <tr><td colSpan={6} className="py-10 text-center text-ink-500">Tidak ada akun yang ditemukan.</td></tr>}
+              {filteredUsers.map((u) => {
                 const isSelf = currentUser?.id === u.id;
                 return (
                   <tr key={u.id} className="hover:bg-ink-50">
-                    <td className="py-4 px-5 font-mono font-semibold text-maroon-800 text-sm">
+                    <td className="py-4 px-5 font-semibold text-ink-900 break-words">
                       {u.email}
                     </td>
-                    <td className="py-4 px-5 font-medium text-ink-800 text-sm">{u.unitAsal}</td>
-                    <td className="py-4 px-5 text-sm text-ink-700">{u.petugasName}</td>
+                    <td className="py-4 px-5 font-medium text-ink-800">{u.unitAsal}</td>
+                    <td className="py-4 px-5 text-base text-ink-700">{u.petugasName}</td>
                     <td className="py-4 px-4">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase ${
+                        className={`px-2 py-0.5 rounded-full text-sm font-semibold ${
                           u.role === 'admin'
                             ? 'bg-gold-100 text-gold-800'
                             : 'bg-ink-100 text-ink-700'
                         }`}
                       >
-                        {u.role}
+                        {u.role === 'admin' ? 'Admin' : 'Unit'}
                       </span>
                     </td>
                     <td className="py-4 px-4">
@@ -206,16 +222,16 @@ export default function UnitUsersManagementView({
                           <button
                             onClick={() => onToggleUser(u.id)}
                             title={u.active ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
-                            className="px-2.5 py-1 rounded-lg border border-ink-200 hover:bg-ink-100 text-sm font-semibold text-ink-700 cursor-pointer"
+                            className="px-3 py-2 rounded-lg border border-ink-200 hover:bg-ink-100 text-sm font-semibold text-ink-700 cursor-pointer"
                           >
                             {u.active ? 'Nonaktifkan' : 'Aktifkan'}
                           </button>
                           <button
                             onClick={() => onDeleteUser(u.id)}
                             title="Hapus Akun"
-                            className="p-1.5 rounded-lg border border-maroon-200 hover:bg-maroon-50 text-maroon-600 cursor-pointer"
+                            className="p-2.5 rounded-lg border border-maroon-200 hover:bg-maroon-50 text-maroon-600 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       ) : (
@@ -228,6 +244,8 @@ export default function UnitUsersManagementView({
             </tbody>
           </table>
         </div>
+        <BilahGeser controlsId="tabel-akun-unit" ukuran={geser.ukuran} geserKe={geser.geserKe}
+          geserSejauh={geser.geserSejauh} adaKiri={geser.adaKiri} adaKanan={geser.adaKanan} />
       </div>
     </div>
   );

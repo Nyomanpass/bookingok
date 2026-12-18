@@ -15,7 +15,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const LEBAR_PEGANGAN_MIN = 48; // piksel — tetap bisa diraih walau isinya panjang
 
-export default function BilahGeser({ ukuran, geserKe, geserSejauh, adaKiri, adaKanan }) {
+export default function BilahGeser({ ukuran, geserKe, geserSejauh, adaKiri, adaKanan, controlsId = 'matriks-slot' }) {
   const jalurRef = useRef(null);
   const [menyeret, setMenyeret] = useState(false);
   const seret = useRef({ mulaiX: 0, mulaiPosisi: 0, lebarJalur: 0, lebarPegangan: 0 });
@@ -90,7 +90,7 @@ export default function BilahGeser({ ukuran, geserKe, geserSejauh, adaKiri, adaK
 
   return (
     <div
-      className="sticky bottom-0 z-30 flex items-center gap-3 px-4 py-3
+      className="print:hidden sticky bottom-0 z-30 flex items-center gap-3 px-4 py-3
         rounded-b-2xl border-t border-ink-200 bg-ink-50/95 backdrop-blur
         supports-[backdrop-filter]:bg-ink-50/80"
     >
@@ -111,7 +111,15 @@ export default function BilahGeser({ ukuran, geserKe, geserSejauh, adaKiri, adaK
         onPointerDown={(e) => pindahkanDariX(e.clientX)}
         className="relative flex-1 h-3 rounded-full bg-ink-200 cursor-pointer"
         role="scrollbar"
-        aria-controls="matriks-slot"
+        aria-controls={controlsId}
+        aria-label="Geser tabel mendatar"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          const langkah = { ArrowLeft: -80, ArrowRight: 80, PageUp: -tampak, PageDown: tampak };
+          if (e.key in langkah) { e.preventDefault(); geserKe(posisi + langkah[e.key]); }
+          if (e.key === 'Home') { e.preventDefault(); geserKe(0); }
+          if (e.key === 'End') { e.preventDefault(); geserKe(maksGulir); }
+        }}
         aria-orientation="horizontal"
         aria-valuemin={0}
         aria-valuemax={100}

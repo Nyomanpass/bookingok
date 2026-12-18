@@ -84,3 +84,10 @@
     box-shadow: none !important;
   }
 }
+
+@media print {
+  .rekap-table { min-width: 0 !important; table-layout: auto; font-size: 8px; }
+  .rekap-table col { width: auto !important; }
+  .rekap-table th, .rekap-table td { padding: 6px 3px; white-space: normal; overflow-wrap: anywhere; }
+  .rekap-table td div, .rekap-table td span { font-size: inherit; }
+}

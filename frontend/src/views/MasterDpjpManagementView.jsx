@@ -6,6 +6,8 @@ import {
   Trash2,
   Edit3,
 } from 'lucide-react';
+import BilahGeser from '../components/BilahGeser.jsx';
+import { useGeserMendatar } from '../lib/geser.js';
 import { useReferensi } from '../lib/referensi.js';
 
 export default function MasterDpjpManagementView({
@@ -16,6 +18,7 @@ export default function MasterDpjpManagementView({
   onToggleDpjp,
   onDeleteDpjp,
 }) {
+  const geser = useGeserMendatar();
   const { specialties } = useReferensi();
   const [nama, setNama] = useState('');
   const [spesialisasi, setSpesialisasi] = useState(specialties[0]);
@@ -83,48 +86,45 @@ export default function MasterDpjpManagementView({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <div className="min-w-0 space-y-5">
       {/* Form Tambah / Edit DPJP */}
-      <div className="bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
-        <div className="bg-maroon-900 text-white px-5 py-4">
+      <div className="kartu min-w-0">
+        <div className="px-5 py-4 border-b border-ink-100 text-ink-900">
           <h2 className="text-lg font-bold flex items-center gap-2">
-            <Stethoscope className="w-5 h-5 text-gold-300" />
-            {editingId ? 'Edit Data DPJP' : 'Tambah Nama DPJP Baru'}
+            <Stethoscope className="w-5 h-5 text-maroon-700" />
+            {editingId ? 'Edit DPJP' : 'Tambah DPJP'}
           </h2>
-          <p className="text-sm text-maroon-200 mt-0.5">
-            Daftar Dokter Penanggung Jawab Pelayanan untuk pilihan booking operasi
-          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {formError && (
-            <div className="p-3 rounded-xl bg-maroon-50 border border-maroon-200 text-maroon-700 text-sm font-semibold">
+            <div role="alert" className="md:col-span-2 xl:col-span-3 p-3 rounded-xl bg-maroon-50 border border-maroon-200 text-maroon-700 text-sm font-semibold">
               {formError}
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-bold text-ink-700 mb-1">
-              Nama Lengkap &amp; Gelar DPJP <span className="text-maroon-500">*</span>
+            <label htmlFor="tabel-master-dpjp-field-1" className="block text-sm font-semibold text-ink-600 mb-2">
+              Nama &amp; Gelar <span className="text-maroon-500">*</span>
             </label>
-            <input
+            <input id="tabel-master-dpjp-field-1"
               type="text"
               required
-              placeholder="Contoh: dr. I Gusti Ngurah Agung, Sp.B"
+              placeholder="Nama dokter beserta gelar"
               value={nama}
               onChange={(e) => setNama(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
+              className="min-w-0 w-full h-12 px-3 rounded-xl border border-ink-200 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-ink-700 mb-1">
+            <label htmlFor="tabel-master-dpjp-field-2" className="block text-sm font-semibold text-ink-600 mb-2">
               Spesialisasi / KSM <span className="text-maroon-500">*</span>
             </label>
-            <select
+            <select id="tabel-master-dpjp-field-2"
               value={spesialisasi}
               onChange={(e) => setSpesialisasi(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
+              className="min-w-0 w-full h-12 px-3 rounded-xl border border-ink-200 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
             >
               {specialties.map((sp) => (
                 <option key={sp} value={sp}>
@@ -135,31 +135,31 @@ export default function MasterDpjpManagementView({
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-ink-700 mb-1">
-              No. SIP / Kode Dokter RS (Opsional)
+            <label htmlFor="tabel-master-dpjp-field-3" className="block text-sm font-semibold text-ink-600 mb-2">
+              SIP / Kode Dokter (opsional)
             </label>
-            <input
+            <input id="tabel-master-dpjp-field-3"
               type="text"
               placeholder="Contoh: SIP-440/208/B"
               value={kodeDokter}
               onChange={(e) => setKodeDokter(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
+              className="min-w-0 w-full h-12 px-3 rounded-xl border border-ink-200 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
             />
           </div>
 
-          <div className="flex items-center gap-2 pt-1">
+          <div className="md:col-span-2 xl:col-span-3 flex justify-end items-center gap-2 border-t border-ink-100 pt-4">
             {editingId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="flex-1 py-2.5 rounded-xl border border-ink-300 bg-white hover:bg-ink-50 text-ink-700 text-sm font-bold cursor-pointer"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl border border-ink-300 bg-white hover:bg-ink-50 text-ink-700 text-sm font-bold cursor-pointer"
               >
                 Batal Edit
               </button>
             )}
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-maroon-600 hover:bg-maroon-700 text-white font-bold text-sm shadow-xs transition-all cursor-pointer"
+              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-maroon-600 hover:bg-maroon-700 text-white font-bold text-sm shadow-xs transition-all cursor-pointer"
             >
               {editingId ? 'Simpan Perubahan' : 'Simpan DPJP'}
             </button>
@@ -168,32 +168,34 @@ export default function MasterDpjpManagementView({
       </div>
 
       {/* Tabel Daftar Master DPJP */}
-      <div className="lg:col-span-2 bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
+      <div className="kartu min-w-0">
         <div className="px-6 py-4 border-b border-ink-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h3 className="text-lg font-bold text-ink-900">
-              Master Dokter Penanggung Jawab Pelayanan ({dpjpList.length} DPJP)
+              Daftar DPJP <span className="ml-2 rounded-full bg-maroon-50 px-2.5 py-1 text-sm text-maroon-700">{filteredDpjp.length}</span>
             </h3>
-            <p className="text-sm text-ink-500">
-              Hanya DPJP berstatus <strong>Aktif</strong> yang muncul di dropdown Form Booking Operasi
-            </p>
           </div>
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-80">
             <Search className="w-4 h-4 text-ink-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Cari nama DPJP / KSM..."
+              aria-label="Cari DPJP"
+              placeholder="Cari DPJP…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+              className="w-full h-12 pl-9 pr-3 py-2 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div {...geser.sifatWadah} id="tabel-master-dpjp" role="region" aria-label="Daftar DPJP" tabIndex={0}
+          className={`overflow-x-auto geser-mendatar select-none ${geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'}`}>
+          <table className="w-full min-w-[1020px] table-fixed text-left border-collapse">
+            <colgroup>
+              {[300, 240, 100, 130, 250].map((width, index) => <col key={index} style={{ width }} />)}
+            </colgroup>
             <thead>
-              <tr className="bg-white border-b border-ink-200 text-sm font-semibold text-ink-500">
+              <tr className="bg-ink-50 border-b border-ink-200 text-sm font-semibold text-ink-600">
                 <th className="py-4 px-5">Nama DPJP</th>
                 <th className="py-4 px-5">Spesialisasi / KSM</th>
                 <th className="py-4 px-4 text-center">Jadwal</th>
@@ -201,7 +203,7 @@ export default function MasterDpjpManagementView({
                 <th className="py-4 px-5 text-right">Kelola</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-200 text-base">
+            <tbody className="divide-y divide-ink-100 text-base">
               {filteredDpjp.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-10 text-center text-ink-500">
@@ -221,7 +223,7 @@ export default function MasterDpjpManagementView({
                           </div>
                         )}
                       </td>
-                      <td className="py-4 px-5 text-sm text-ink-700 font-medium">
+                      <td className="py-4 px-5 text-base text-ink-700 font-medium">
                         {doc.spesialisasi}
                       </td>
                       <td className="py-4 px-4 text-center">
@@ -245,23 +247,23 @@ export default function MasterDpjpManagementView({
                           <button
                             onClick={() => handleStartEdit(doc)}
                             title="Edit Nama / Spesialisasi DPJP"
-                            className="p-1.5 rounded-lg border border-ink-200 hover:bg-ink-100 text-ink-700 cursor-pointer"
+                            className="p-2.5 rounded-lg border border-ink-200 hover:bg-ink-100 text-ink-700 cursor-pointer"
                           >
-                            <Edit3 className="w-3.5 h-3.5" />
+                            <Edit3 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => onToggleDpjp(doc.id)}
                             title={doc.active ? 'Nonaktifkan DPJP' : 'Aktifkan DPJP'}
-                            className="px-2.5 py-1 rounded-lg border border-ink-200 hover:bg-ink-100 text-sm font-semibold text-ink-700 cursor-pointer"
+                            className="px-3 py-2 rounded-lg border border-ink-200 hover:bg-ink-100 text-sm font-semibold text-ink-700 cursor-pointer"
                           >
                             {doc.active ? 'Nonaktifkan' : 'Aktifkan'}
                           </button>
                           <button
                             onClick={() => onDeleteDpjp(doc.id)}
                             title="Hapus DPJP"
-                            className="p-1.5 rounded-lg border border-maroon-200 hover:bg-maroon-50 text-maroon-600 cursor-pointer"
+                            className="p-2.5 rounded-lg border border-maroon-200 hover:bg-maroon-50 text-maroon-600 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
@@ -272,6 +274,8 @@ export default function MasterDpjpManagementView({
             </tbody>
           </table>
         </div>
+        <BilahGeser controlsId="tabel-master-dpjp" ukuran={geser.ukuran} geserKe={geser.geserKe}
+          geserSejauh={geser.geserSejauh} adaKiri={geser.adaKiri} adaKanan={geser.adaKanan} />
       </div>
     </div>
   );

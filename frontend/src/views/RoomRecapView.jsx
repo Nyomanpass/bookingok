@@ -1,13 +1,16 @@
 // Rekapitulasi jadwal per kamar operasi.
 import { useState, useMemo } from 'react';
-import { Eye } from 'lucide-react';
+import { Eye, Filter, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { useReferensi } from '../lib/referensi.js';
 import { getLocalTodayString, formatHour, getEndHour } from '../lib/waktu.js';
 import StatusBadge from '../components/StatusBadge.jsx';
+import BilahGeser from '../components/BilahGeser.jsx';
+import { useGeserMendatar } from '../lib/geser.js';
 import JenisBadge from '../components/JenisBadge.jsx';
 
-export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetail }) {
+export default function RoomRecapView({ schedules, onSelectDetail }) {
   const { rooms } = useReferensi();
+  const geser = useGeserMendatar();
   const [selectedRoomId, setSelectedRoomId] = useState('OK-1');
   const [dateFrom, setDateFrom] = useState(getLocalTodayString(-7));
   const [dateTo, setDateTo] = useState(getLocalTodayString(7));
@@ -49,81 +52,80 @@ export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetai
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header & Filter Periode */}
-      <div className="bg-white p-5 rounded-2xl border border-ink-200 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-ink-900">
-            Rekapan Masing-Masing Kamar Operasi (OK 1 – OK 4)
-          </h2>
-          <p className="text-sm text-ink-500 mt-0.5">
-            Analisis beban kerja, total slot (jam) pemakaian, rasio Elektif vs Cito, dan riwayat tindakan per kamar
-          </p>
+    <div className="min-w-0 space-y-5">
+      {/* Penyaring periode dan kamar */}
+      <div className="kartu p-4 sm:p-5 space-y-5 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="rounded-xl bg-maroon-50 p-2.5 text-maroon-700"><Filter className="h-5 w-5" /></span>
+            <h2 className="text-base font-bold text-ink-900">Penyaring</h2>
+          </div>
+          <button type="button" onClick={() => {
+            setDateFrom(getLocalTodayString(-7));
+            setDateTo(getLocalTodayString(7));
+            setSelectedRoomId('OK-1');
+            geser.geserKe(0);
+          }} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-ink-200 px-4 text-sm font-semibold text-ink-600 hover:bg-ink-50/80 transition-colors">
+            <RotateCcw className="h-4 w-4" /> Reset
+          </button>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 bg-ink-50 px-3 py-2 rounded-xl border border-ink-200 text-sm">
-            <span className="font-semibold text-ink-500">Periode:</span>
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              className="bg-transparent font-semibold text-ink-800 focus:outline-none"
-            />
-            <span className="text-ink-400">s/d</span>
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              className="bg-transparent font-semibold text-ink-800 focus:outline-none"
-            />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 border-t border-ink-100 pt-5">
+          <div className="min-w-0">
+            <label htmlFor="rekap-kamar-from" className="block text-sm font-semibold text-ink-600 mb-2">Dari Tanggal</label>
+            <input id="rekap-kamar-from" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
+              className="min-w-0 w-full h-11 px-3 rounded-xl border border-ink-200 text-sm font-medium focus:border-maroon-500 focus:ring-2 focus:ring-maroon-100" />
+          </div>
+          <div className="min-w-0">
+            <label htmlFor="rekap-kamar-to" className="block text-sm font-semibold text-ink-600 mb-2">Sampai Tanggal</label>
+            <input id="rekap-kamar-to" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
+              className="min-w-0 w-full h-11 px-3 rounded-xl border border-ink-200 text-sm font-medium focus:border-maroon-500 focus:ring-2 focus:ring-maroon-100" />
+          </div>
+          <div className="min-w-0 sm:col-span-2 xl:col-span-1">
+            <label htmlFor="rekap-kamar-room" className="block text-sm font-semibold text-ink-600 mb-2">Kamar Operasi</label>
+            <select id="rekap-kamar-room" value={selectedRoomId} onChange={(e) => { setSelectedRoomId(e.target.value); geser.geserKe(0); }}
+              className="min-w-0 w-full h-11 px-3 rounded-xl border border-ink-200 text-sm font-medium bg-white focus:border-maroon-500 focus:ring-2 focus:ring-maroon-100">
+              {rooms.map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}
+            </select>
           </div>
         </div>
       </div>
 
       {/* 4 Kartu Ringkasan Kamar Operasi (Klik untuk melihat detail per kamar) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {roomStats.map((room) => {
           const isSelected = room.id === selectedRoomId;
           return (
             <button
               key={room.id}
-              onClick={() => setSelectedRoomId(room.id)}
-              className={`text-left bg-white rounded-2xl border p-5 transition-all cursor-pointer ${
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => { setSelectedRoomId(room.id); geser.geserKe(0); }}
+              className={`min-w-0 text-left bg-white rounded-2xl border p-4 transition-all cursor-pointer flex flex-col ${
                 isSelected
-                  ? 'border-maroon-600 ring-2 ring-maroon-500/20 shadow-md'
+                  ? 'border-maroon-500 ring-1 ring-maroon-500/10'
                   : 'border-ink-200 hover:border-ink-300 shadow-xs'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className={`px-3 py-1 rounded-lg text-sm font-bold text-white ${room.accentBg}`}>
+              <div className="flex items-center justify-between gap-3">
+                <span className={`px-2.5 py-1 rounded-lg text-sm font-semibold text-white ${room.accentBg}`}>
                   {room.shortName}
                 </span>
                 {isSelected && (
-                  <span className="text-sm font-bold text-maroon-700 bg-maroon-50 px-2 py-0.5 rounded-full">
-                    Ditampilkan
-                  </span>
+                  <CheckCircle2 className="h-4 w-4 text-maroon-700" aria-label="Kamar dipilih" />
                 )}
               </div>
 
-              <h3 className="font-bold text-base text-ink-900 mt-3">{room.name}</h3>
-              <p className="text-sm text-ink-500">{room.specialty}</p>
+              <p className="mt-2 text-sm leading-5 text-ink-600">{room.specialty}</p>
 
-              <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-ink-100 text-sm">
-                <div>
-                  <span className="text-ink-400 block">Total Tindakan</span>
-                  <span className="text-lg font-bold text-ink-900">{room.totalCount}</span>
-                </div>
-                <div>
-                  <span className="text-ink-400 block">Total Pemakaian</span>
-                  <span className="text-lg font-bold text-maroon-700">{room.totalSlotsUsed} Slot/Jam</span>
-                </div>
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-3 mb-3 text-sm text-ink-600">
+                <span><span className="text-base font-medium tabular-nums text-ink-900">{room.totalCount}</span> tindakan</span>
+                <span><span className="text-base font-medium tabular-nums text-ink-900">{room.totalSlotsUsed}</span> jam</span>
               </div>
 
-              <div className="flex items-center justify-between text-sm text-ink-600 mt-3 pt-2 border-t border-ink-100">
-                <span>Elektif: <strong>{room.elektifCount}</strong></span>
-                <span>Cito: <strong className="text-maroon-600">{room.citoCount}</strong></span>
-                <span>Selesai: <strong className="text-green-700">{room.selesaiCount}</strong></span>
+              <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink-100 pt-2 text-sm text-ink-600">
+                <span>Elektif <span className="font-medium tabular-nums text-ink-900">{room.elektifCount}</span></span>
+                <span>Cito <span className="font-medium tabular-nums text-maroon-700">{room.citoCount}</span></span>
+                <span>Selesai <span className="font-medium tabular-nums text-green-700">{room.selesaiCount}</span></span>
               </div>
             </button>
           );
@@ -131,37 +133,34 @@ export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetai
       </div>
 
       {/* Tabel Rincian Jadwal Khusus Kamar Operasi Terpilih */}
-      <div className="bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
-        <div className={`${activeRoomDetail.accentBg} text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2`}>
-          <div>
-            <h3 className="text-lg font-bold">
-              Rincian Jadwal Tindakan — {activeRoomDetail.name}
-            </h3>
-            <p className="text-sm text-white/85">
-              Spesialisasi Utama: {activeRoomDetail.specialty} • Total {activeRoomDetail.items.length} catatan tindakan
-            </p>
-          </div>
-          <div className="text-sm font-semibold bg-white/15 px-3 py-1.5 rounded-xl">
-            Total Pemakaian: {activeRoomDetail.totalSlotsUsed} Slot ({activeRoomDetail.totalSlotsUsed} Jam)
-          </div>
+      <div className="min-w-0 bg-white rounded-2xl border border-ink-200 shadow-xs">
+        <div className={`${activeRoomDetail.accentBg} text-white rounded-t-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2`}>
+          <h3 className="text-lg font-bold">Jadwal {activeRoomDetail.shortName}</h3>
+          <span className="text-sm font-semibold bg-white/15 px-3 py-1.5 rounded-xl">
+            {activeRoomDetail.items.length} jadwal
+          </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div {...geser.sifatWadah} id="tabel-rekap-kamar" tabIndex={0} role="region" aria-label="Tabel rekap per kamar, dapat digeser mendatar"
+          className={`overflow-x-auto geser-mendatar select-none print:overflow-visible ${geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'}`}>
+          <table className="rekap-table w-full min-w-[1820px] table-fixed text-left border-collapse">
+            <colgroup>
+              {[220, 240, 190, 300, 220, 250, 120, 180, 100].map((width, index) => <col key={index} style={{ width }} />)}
+            </colgroup>
             <thead>
-              <tr className="bg-white border-b border-ink-200 text-sm font-semibold text-ink-500">
+              <tr className="bg-ink-50 border-y border-ink-200 text-sm font-semibold text-ink-600">
                 <th className="py-4 px-5">Tanggal &amp; Waktu</th>
-                <th className="py-4 px-5">Pasien</th>
+                <th className="py-4 px-5">Pasien &amp; No. RM</th>
                 <th className="py-4 px-5">Unit Asal</th>
                 <th className="py-4 px-5">Tindakan</th>
                 <th className="py-4 px-5">DPJP</th>
                 <th className="py-4 px-5">Petugas Input</th>
                 <th className="py-4 px-4">Jenis</th>
                 <th className="py-4 px-4">Status</th>
-                <th className="py-4 px-5 text-right">Detail</th>
+                <th className="py-4 px-5 text-right print:hidden">Detail</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-200 text-base">
+            <tbody className="divide-y divide-ink-100 text-sm">
               {activeRoomDetail.items.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-10 text-center text-ink-500">
@@ -176,7 +175,7 @@ export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetai
                       : a.jamMulai.localeCompare(b.jamMulai)
                   )
                   .map((item) => (
-                    <tr key={item.id} className="hover:bg-ink-50">
+                    <tr key={item.id} className="hover:bg-ink-50/80 transition-colors">
                       <td className="py-4 px-5 whitespace-nowrap">
                         <div className="font-semibold text-ink-900">{item.tanggal}</div>
                         <div className="text-sm text-ink-500">
@@ -185,14 +184,14 @@ export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetai
                       </td>
                       <td className="py-4 px-5">
                         <div className="font-bold text-ink-900">{item.namaPasien}</div>
-                        <div className="text-sm font-mono text-ink-500">RM: {item.noRM}</div>
+                        <div className="text-xs font-mono text-ink-500 mt-1">RM: {item.noRM}</div>
                       </td>
                       <td className="py-4 px-5 text-sm text-ink-700">{item.unitAsal}</td>
                       <td className="py-4 px-5 font-medium text-maroon-800">{item.tindakan}</td>
                       <td className="py-4 px-5 text-sm text-ink-700 font-medium">{item.dpjp}</td>
                       <td className="py-4 px-5 text-sm text-ink-600">
-                        <div>{item.inputBy || '-'}</div>
-                        <div className="text-sm text-ink-400">{item.inputEmail || ''}</div>
+                        <div className="font-semibold text-ink-800">{item.inputBy || '-'}</div>
+                        <div className="text-xs text-ink-500 mt-1 break-words">{item.inputEmail || ''}</div>
                       </td>
                       <td className="py-4 px-4">
                         <JenisBadge jenis={item.jenis} />
@@ -200,8 +199,11 @@ export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetai
                       <td className="py-4 px-4">
                         <StatusBadge status={item.status} />
                       </td>
-                      <td className="py-4 px-5 text-right">
+                      <td className="py-4 px-5 text-right print:hidden">
                         <button
+                          type="button"
+                          title="Lihat detail jadwal"
+                          aria-label={`Lihat detail jadwal ${item.namaPasien}`}
                           onClick={() => onSelectDetail(item)}
                           className="p-1.5 rounded-lg border border-ink-200 hover:bg-ink-100 text-ink-600 cursor-pointer"
                         >
@@ -214,6 +216,8 @@ export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetai
             </tbody>
           </table>
         </div>
+        <BilahGeser controlsId="tabel-rekap-kamar" ukuran={geser.ukuran} geserKe={geser.geserKe}
+          geserSejauh={geser.geserSejauh} adaKiri={geser.adaKiri} adaKanan={geser.adaKanan} />
       </div>
     </div>
   );
