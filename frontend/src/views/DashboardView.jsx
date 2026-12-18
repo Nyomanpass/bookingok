@@ -185,16 +185,19 @@ export default function DashboardView({
           const persen = Math.min(100, Math.round((usedSlots / slotHours.length) * 100));
 
           return (
-            <div key={room.id} className="kartu overflow-hidden flex flex-col">
+            <div
+              key={room.id}
+              className={`bg-white rounded-2xl shadow-card overflow-hidden flex flex-col border ${room.accentBorder}`}
+            >
               {/* Kepala kolom — latar putih dengan garis warna tipis sebagai
                   penanda kamar. Blok warna penuh sebelumnya terlalu ramai dan
                   membuat judulnya patah di layar sempit. */}
-              <div className={`h-1.5 ${room.accentBg}`} />
+              <div className={`h-2 ${room.accentBg}`} />
 
-              <div className="px-4 pt-4 pb-3.5 border-b border-ink-200">
+              <div className={`px-4 pt-4 pb-3.5 border-b ${room.accentBorder} ${room.accentSoft}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="text-lg font-bold text-ink-900 leading-tight">
+                    <h3 className={`text-lg font-extrabold leading-tight ${room.accentText}`}>
                       {room.shortName}
                     </h3>
                     <p className="text-sm text-ink-500 truncate mt-0.5">{room.specialty}</p>
@@ -221,7 +224,7 @@ export default function DashboardView({
                       <span className="text-ink-400">Standby</span>
                     )}
                   </div>
-                  <div className="h-1.5 rounded-full bg-ink-100 overflow-hidden">
+                  <div className="h-2 rounded-full bg-white/70 overflow-hidden">
                     <div
                       className={`h-full rounded-full ${room.accentBg}`}
                       style={{ width: `${persen}%` }}
@@ -231,7 +234,7 @@ export default function DashboardView({
               </div>
 
               {/* Kartu jadwal di kamar ini */}
-              <div className="p-3 space-y-2.5 bg-ink-50/60 flex-1 min-h-[260px]">
+              <div className="p-3 space-y-2.5 bg-ink-50 flex-1 min-h-[260px]">
                 {roomSchedules.length === 0 ? (
                   <div className="h-52 flex flex-col items-center justify-center text-center px-4 rounded-xl border border-dashed border-ink-200 bg-white">
                     <Calendar className="w-7 h-7 text-ink-300 mb-2.5" />
