@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useReferensi } from '../lib/referensi.js';
 import { useGeserMendatar } from '../lib/geser.js';
+import BilahGeser from '../components/BilahGeser.jsx';
 import {
   getLocalTodayString,
   formatHour,
@@ -206,6 +207,7 @@ export default function MonthlySlotCalendarView({
 
         <div
           {...geser.sifatWadah}
+          id="matriks-slot"
           className={`overflow-x-auto max-h-[680px] select-none geser-mendatar ${
             geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'
           }`}
@@ -345,6 +347,14 @@ export default function MonthlySlotCalendarView({
             </tbody>
           </table>
         </div>
+
+        <BilahGeser
+          ukuran={geser.ukuran}
+          geserKe={geser.geserKe}
+          geserSejauh={geser.geserSejauh}
+          adaKiri={geser.adaKiri}
+          adaKanan={geser.adaKanan}
+        />
       </div>
     </div>
   );

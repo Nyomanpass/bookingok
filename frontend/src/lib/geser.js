@@ -24,6 +24,9 @@ export function useGeserMendatar() {
   const [menggeser, setMenggeser] = useState(false);
   const [adaKiri, setAdaKiri] = useState(false);
   const [adaKanan, setAdaKanan] = useState(false);
+  // Ukuran gulir dipantau supaya batang geser buatan sendiri bisa
+  // menggambarkan posisi & porsi isi yang sedang terlihat.
+  const [ukuran, setUkuran] = useState({ posisi: 0, tampak: 0, isi: 0 });
 
   const seret = useRef({ aktif: false, mulaiX: 0, mulaiScroll: 0, bergerak: false });
 
@@ -33,6 +36,7 @@ export function useGeserMendatar() {
     const sisaKanan = el.scrollWidth - el.clientWidth - el.scrollLeft;
     setAdaKiri(el.scrollLeft > 1);
     setAdaKanan(sisaKanan > 1);
+    setUkuran({ posisi: el.scrollLeft, tampak: el.clientWidth, isi: el.scrollWidth });
   }, []);
 
   // Pantau posisi gulir & perubahan ukuran wadah
@@ -103,11 +107,29 @@ export function useGeserMendatar() {
     seret.current.bergerak = false;
   }, []);
 
+  // Memindahkan posisi gulir ke nilai tertentu (dipakai batang geser).
+  const geserKe = useCallback((px) => {
+    const el = ref.current;
+    if (!el) return;
+    const maks = el.scrollWidth - el.clientWidth;
+    el.scrollLeft = Math.max(0, Math.min(maks, px));
+  }, []);
+
+  // Menggeser relatif terhadap posisi sekarang (dipakai tombol panah).
+  const geserSejauh = useCallback((px) => {
+    const el = ref.current;
+    if (!el) return;
+    el.scrollBy({ left: px, behavior: 'smooth' });
+  }, []);
+
   return {
     ref,
     menggeser,
     adaKiri,
     adaKanan,
+    ukuran,
+    geserKe,
+    geserSejauh,
     // Disebar langsung ke elemen wadah: <div {...sifatWadah}>
     sifatWadah: { ref, onPointerDown, onClickCapture },
   };
