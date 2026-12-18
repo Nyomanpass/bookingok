@@ -187,22 +187,22 @@ export default function MonthlySlotCalendarView({
       {/* Tabel Matriks Tanggal (1-31) x Jam Slot (07:00 - 21:00) */}
       <div className="bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto max-h-[680px]">
-          <table className="w-full min-w-[1700px] text-sm border-collapse table-fixed">
+          <table className="w-full min-w-[2820px] text-base border-collapse table-fixed">
             <thead className={`${activeRoomObj.accentHeader} text-white sticky top-0 z-20`}>
               <tr>
-                <th className={`py-4 px-4 text-left text-sm font-semibold sticky left-0 z-30 w-[165px] border-r border-white/20 ${activeRoomObj.accentHeader}`}>
+                <th className={`py-4 px-4 text-left text-base font-semibold sticky left-0 z-30 w-[170px] border-r border-white/20 ${activeRoomObj.accentHeader}`}>
                   Tanggal
                 </th>
                 {slotHours.map((h) => (
                   <th
                     key={h}
-                    className="py-2.5 px-1.5 text-center text-sm font-semibold border-r border-white/15"
+                    className="py-3 px-2 text-center text-base font-semibold border-r border-white/15"
                   >
                     <div>{formatHour(h)}</div>
                     <div className="text-xs font-normal text-white/70">s/d {formatHour(h + 1)}</div>
                   </th>
                 ))}
-                <th className="py-2.5 px-3 text-center text-sm font-semibold w-[92px] bg-black/15">
+                <th className="py-3 px-3 text-center text-base font-semibold w-[100px] bg-black/15">
                   Sisa Slot
                 </th>
               </tr>
@@ -264,16 +264,16 @@ export default function MonthlySlotCalendarView({
                               type="button"
                               onClick={() => onSelectDetail(sch)}
                               title={`TERISI (${sch.jamMulai}, ${sch.durasiJam} jam)\nPasien: ${sch.namaPasien}\nTindakan: ${sch.tindakan}\nDPJP: ${sch.dpjp}\nInput oleh: ${sch.inputBy} (${sch.inputEmail || sch.inputUnit})`}
-                              className={`w-full h-9 px-1.5 rounded-lg text-left transition-all cursor-pointer flex flex-col justify-center overflow-hidden ${
+                              className={`w-full h-12 px-2.5 rounded-lg text-left transition-all cursor-pointer flex flex-col justify-center gap-0.5 overflow-hidden ${
                                 isCito
                                   ? 'bg-maroon-600 hover:bg-maroon-700 text-white'
                                   : 'bg-maroon-700 hover:bg-maroon-800 text-white'
                               }`}
                             >
-                              <span className="text-sm font-bold truncate leading-tight">
+                              <span className="text-base font-bold truncate leading-tight">
                                 {entry.isStart ? sch.namaPasien : `↳ ${sch.namaPasien}`}
                               </span>
-                              <span className="text-sm text-white/85 truncate leading-tight">
+                              <span className="text-sm text-white/80 truncate leading-tight">
                                 {entry.isStart
                                   ? `${sch.durasiJam}j • ${sch.dpjp.replace(/^dr\.\s*/i, '')}`
                                   : `Slot ${entry.slotIndex}/${entry.totalSlots}`}
@@ -294,7 +294,7 @@ export default function MonthlySlotCalendarView({
                             title={`SLOT KOSONG: ${formatDateIndo(day.dateStr)} pukul ${formatHour(
                               h
                             )} di ${activeRoomObj.name}. Klik untuk booking!`}
-                            className="w-full h-9 rounded-lg border border-green-200 bg-green-50/70 hover:bg-green-500 hover:text-white hover:border-green-600 text-green-700 font-semibold text-sm transition-all cursor-pointer flex items-center justify-center"
+                            className="w-full h-12 rounded-lg border border-green-200 bg-green-50/70 hover:bg-green-500 hover:text-white hover:border-green-600 text-green-700 font-semibold text-base transition-all cursor-pointer flex items-center justify-center"
                           >
                             Kosong
                           </button>
