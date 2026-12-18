@@ -185,7 +185,7 @@ export default function MonthlySlotCalendarView({
           <table className="w-full text-sm border-collapse">
             <thead className="bg-ink-900 text-white sticky top-0 z-20">
               <tr>
-                <th className="py-3 px-3 text-left font-bold sticky left-0 z-30 bg-ink-900 min-w-[130px] border-r border-ink-700">
+                <th className="py-4 px-4 text-left font-bold sticky left-0 z-30 bg-ink-900 min-w-[130px] border-r border-ink-700">
                   Tanggal
                 </th>
                 {slotHours.map((h) => (
@@ -202,7 +202,7 @@ export default function MonthlySlotCalendarView({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-200">
+            <tbody className="divide-y divide-ink-200 text-base">
               {daysInMonth.map((day) => {
                 let rowEmptyCount = 0;
                 slotHours.forEach((h) => {

@@ -168,7 +168,7 @@ export default function BookingFormView({
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Bagian 1: Identitas Pasien */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-maroon-700 border-b border-ink-200 pb-2 mb-4 flex items-center gap-1.5">
+            <h3 className="text-lg font-bold text-ink-900 border-b border-ink-200 pb-3 mb-5 flex items-center gap-2.5">
               <User className="w-4 h-4" />
               1. Identitas Pasien
             </h3>
@@ -183,7 +183,7 @@ export default function BookingFormView({
                   placeholder="Contoh: 00-56-12-89"
                   value={form.noRM}
                   onChange={(e) => handleChange('noRM', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -196,7 +196,7 @@ export default function BookingFormView({
                   placeholder="Contoh: Tn. Budi Santoso / Ny. Sari"
                   value={form.namaPasien}
                   onChange={(e) => handleChange('namaPasien', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 />
               </div>
               <div>
@@ -208,7 +208,7 @@ export default function BookingFormView({
                   placeholder="Contoh: 45 Thn"
                   value={form.usia}
                   onChange={(e) => handleChange('usia', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -218,7 +218,7 @@ export default function BookingFormView({
                 <select
                   value={form.penjamin}
                   onChange={(e) => handleChange('penjamin', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 >
                   {payers.map((penjamin) => (
                     <option key={penjamin} value={penjamin}>
@@ -232,7 +232,7 @@ export default function BookingFormView({
 
           {/* Bagian 2: Detail Klinis & DPJP (Tanpa Anestesi) */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-maroon-700 border-b border-ink-200 pb-2 mb-4 flex items-center gap-1.5">
+            <h3 className="text-lg font-bold text-ink-900 border-b border-ink-200 pb-3 mb-5 flex items-center gap-2.5">
               <Stethoscope className="w-4 h-4" />
               2. Detail Klinis &amp; DPJP
             </h3>
@@ -244,7 +244,7 @@ export default function BookingFormView({
                 <select
                   value={form.unitAsal}
                   onChange={(e) => handleChange('unitAsal', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 >
                   {units.map((unit) => (
                     <option key={unit} value={unit}>
@@ -287,7 +287,7 @@ export default function BookingFormView({
                   placeholder="Contoh: Apendisitis Akut / Fraktur Radius Dextra"
                   value={form.diagnosis}
                   onChange={(e) => handleChange('diagnosis', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 />
               </div>
 
@@ -301,7 +301,7 @@ export default function BookingFormView({
                   placeholder="Contoh: Apendektomi / ORIF Plate & Screw"
                   value={form.tindakan}
                   onChange={(e) => handleChange('tindakan', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 />
               </div>
 
@@ -343,7 +343,7 @@ export default function BookingFormView({
                     required
                     value={form.dpjp}
                     onChange={(e) => handleChange('dpjp', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-500"
                   >
                     <option value="">-- Pilih Nama DPJP --</option>
                     {activeDpjpList.map((doc) => (
@@ -359,7 +359,7 @@ export default function BookingFormView({
                     placeholder="Contoh: dr. Hendra Wijaya, Sp.B"
                     value={form.dpjp}
                     onChange={(e) => handleChange('dpjp', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
                   />
                 )}
               </div>
@@ -368,7 +368,7 @@ export default function BookingFormView({
 
           {/* Bagian 3: Penjadwalan Kamar Operasi & Durasi Slot (1 Slot = 1 Jam) */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-maroon-700 border-b border-ink-200 pb-2 mb-4 flex items-center gap-1.5">
+            <h3 className="text-lg font-bold text-ink-900 border-b border-ink-200 pb-3 mb-5 flex items-center gap-2.5">
               <Clock className="w-4 h-4" />
               3. Penjadwalan Kamar &amp; Durasi Slot Operasi (1 Slot = 1 Jam)
             </h3>
@@ -383,7 +383,7 @@ export default function BookingFormView({
                   required
                   value={form.tanggal}
                   onChange={(e) => handleChange('tanggal', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 />
               </div>
 
@@ -394,7 +394,7 @@ export default function BookingFormView({
                 <select
                   value={form.roomId}
                   onChange={(e) => handleChange('roomId', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 >
                   {rooms.map((room) => (
                     <option key={room.id} value={room.id}>
@@ -411,7 +411,7 @@ export default function BookingFormView({
                 <select
                   value={form.jamMulai}
                   onChange={(e) => handleChange('jamMulai', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 >
                   {slotHours.map((h) => {
                     const hourStr = formatHour(h);
@@ -432,7 +432,7 @@ export default function BookingFormView({
                 <select
                   value={form.durasiJam}
                   onChange={(e) => handleChange('durasiJam', Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm bg-white font-bold text-maroon-800 focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white font-bold text-maroon-800 focus:outline-none focus:ring-2 focus:ring-maroon-500"
                 >
                   {durationOptions.map((jam) => (
                     <option key={jam} value={jam}>
@@ -487,7 +487,7 @@ export default function BookingFormView({
                 placeholder="Contoh: Butuh C-Arm, siapkan implan, PRC 2 kantong, dll."
                 value={form.catatan}
                 onChange={(e) => handleChange('catatan', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 text-sm focus:outline-none focus:ring-2 focus:ring-maroon-500"
+                className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base focus:outline-none focus:ring-2 focus:ring-maroon-500"
               />
             </div>
           </div>

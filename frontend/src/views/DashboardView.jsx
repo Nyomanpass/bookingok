@@ -224,7 +224,7 @@ export default function DashboardView({
               <div className={`${room.accentBg} text-white p-4`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-bold">{room.name}</h3>
+                    <h3 className="text-lg font-bold">{room.name}</h3>
                     <p className="text-sm text-white/85 mt-0.5">{room.specialty}</p>
                   </div>
                   <div className="text-right">

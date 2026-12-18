@@ -49,15 +49,6 @@
   .kartu {
     @apply bg-white rounded-2xl border border-ink-200/70 shadow-card;
   }
-
-  /* Judul kolom tabel. */
-  .th {
-    @apply px-5 py-3.5 text-left text-xs font-bold uppercase tracking-[0.06em] text-ink-500;
-  }
-
-  .td {
-    @apply px-5 py-4 align-middle text-sm text-ink-700;
-  }
 }
 
 /* ==========================================================================

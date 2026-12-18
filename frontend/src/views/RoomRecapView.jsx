@@ -134,7 +134,7 @@ export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetai
       <div className="bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
         <div className={`${activeRoomDetail.accentBg} text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2`}>
           <div>
-            <h3 className="text-base sm:text-lg font-bold">
+            <h3 className="text-lg font-bold">
               Rincian Jadwal Tindakan — {activeRoomDetail.name}
             </h3>
             <p className="text-sm text-white/85">
@@ -149,19 +149,19 @@ export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetai
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-ink-50 border-b border-ink-200 text-xs font-bold uppercase tracking-wider text-ink-600">
-                <th className="py-3 px-4">Tanggal &amp; Waktu</th>
-                <th className="py-3 px-4">Pasien</th>
-                <th className="py-3 px-4">Unit Asal</th>
-                <th className="py-3 px-4">Tindakan</th>
-                <th className="py-3 px-4">DPJP</th>
-                <th className="py-3 px-4">Petugas Input</th>
-                <th className="py-3 px-3">Jenis</th>
-                <th className="py-3 px-3">Status</th>
-                <th className="py-3 px-4 text-right">Detail</th>
+              <tr className="bg-white border-b border-ink-200 text-sm font-semibold text-ink-500">
+                <th className="py-4 px-5">Tanggal &amp; Waktu</th>
+                <th className="py-4 px-5">Pasien</th>
+                <th className="py-4 px-5">Unit Asal</th>
+                <th className="py-4 px-5">Tindakan</th>
+                <th className="py-4 px-5">DPJP</th>
+                <th className="py-4 px-5">Petugas Input</th>
+                <th className="py-4 px-4">Jenis</th>
+                <th className="py-4 px-4">Status</th>
+                <th className="py-4 px-5 text-right">Detail</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-200 text-sm sm:text-sm">
+            <tbody className="divide-y divide-ink-200 text-base">
               {activeRoomDetail.items.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-10 text-center text-ink-500">
@@ -177,30 +177,30 @@ export default function RoomRecapView({ schedules, onUpdateStatus, onSelectDetai
                   )
                   .map((item) => (
                     <tr key={item.id} className="hover:bg-ink-50">
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-4 px-5 whitespace-nowrap">
                         <div className="font-semibold text-ink-900">{item.tanggal}</div>
                         <div className="text-sm text-ink-500">
                           {item.jamMulai} – {formatHour(getEndHour(item.jamMulai, item.durasiJam))} ({item.durasiJam} jam)
                         </div>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-4 px-5">
                         <div className="font-bold text-ink-900">{item.namaPasien}</div>
                         <div className="text-sm font-mono text-ink-500">RM: {item.noRM}</div>
                       </td>
-                      <td className="py-3 px-4 text-sm text-ink-700">{item.unitAsal}</td>
-                      <td className="py-3 px-4 font-medium text-maroon-800">{item.tindakan}</td>
-                      <td className="py-3 px-4 text-sm text-ink-700 font-medium">{item.dpjp}</td>
-                      <td className="py-3 px-4 text-sm text-ink-600">
+                      <td className="py-4 px-5 text-sm text-ink-700">{item.unitAsal}</td>
+                      <td className="py-4 px-5 font-medium text-maroon-800">{item.tindakan}</td>
+                      <td className="py-4 px-5 text-sm text-ink-700 font-medium">{item.dpjp}</td>
+                      <td className="py-4 px-5 text-sm text-ink-600">
                         <div>{item.inputBy || '-'}</div>
                         <div className="text-sm text-ink-400">{item.inputEmail || ''}</div>
                       </td>
-                      <td className="py-3 px-3">
+                      <td className="py-4 px-4">
                         <JenisBadge jenis={item.jenis} />
                       </td>
-                      <td className="py-3 px-3">
+                      <td className="py-4 px-4">
                         <StatusBadge status={item.status} />
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-4 px-5 text-right">
                         <button
                           onClick={() => onSelectDetail(item)}
                           className="p-1.5 rounded-lg border border-ink-200 hover:bg-ink-100 text-ink-600 cursor-pointer"

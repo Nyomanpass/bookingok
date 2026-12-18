@@ -219,7 +219,7 @@ export default function AllRecapView({
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium"
+              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium"
             />
           </div>
           <div>
@@ -230,7 +230,7 @@ export default function AllRecapView({
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium"
+              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium"
             />
           </div>
           <div>
@@ -240,7 +240,7 @@ export default function AllRecapView({
             <select
               value={roomFilter}
               onChange={(e) => setRoomFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium bg-white"
+              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium bg-white"
             >
               <option value="ALL">Semua Kamar (OK 1–4)</option>
               {rooms.map((r) => (
@@ -257,7 +257,7 @@ export default function AllRecapView({
             <select
               value={unitFilter}
               onChange={(e) => setUnitFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium bg-white"
+              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium bg-white"
             >
               <option value="ALL">Semua Unit Asal</option>
               {units.map((u) => (
@@ -274,7 +274,7 @@ export default function AllRecapView({
             <select
               value={doctorFilter}
               onChange={(e) => setDoctorFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium bg-white"
+              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium bg-white"
             >
               <option value="ALL">Semua DPJP</option>
               {uniqueDoctors.map((doc) => (
@@ -291,7 +291,7 @@ export default function AllRecapView({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-ink-300 text-sm font-medium bg-white"
+              className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base font-medium bg-white"
             >
               <option value="ALL">Semua Status</option>
               <option value="Terjadwal">Terjadwal</option>
@@ -344,20 +344,20 @@ export default function AllRecapView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-ink-100 border-b border-ink-200 text-xs font-bold uppercase tracking-wider text-ink-600">
-                <th className="py-3.5 px-4">Tanggal &amp; Slot</th>
-                <th className="py-3.5 px-3">Kamar</th>
-                <th className="py-3.5 px-4">Pasien &amp; No. RM</th>
-                <th className="py-3.5 px-4">Unit Asal</th>
-                <th className="py-3.5 px-4">Tindakan &amp; Diagnosis</th>
-                <th className="py-3.5 px-4">DPJP</th>
-                <th className="py-3.5 px-4">Petugas Input</th>
-                <th className="py-3.5 px-3">Jenis</th>
-                <th className="py-3.5 px-3">Status</th>
-                <th className="py-3.5 px-4 text-right print:hidden">Aksi</th>
+              <tr className="bg-white border-b border-ink-200 text-sm font-semibold text-ink-500">
+                <th className="py-4 px-5">Tanggal &amp; Slot</th>
+                <th className="py-4 px-4">Kamar</th>
+                <th className="py-4 px-5">Pasien &amp; No. RM</th>
+                <th className="py-4 px-5">Unit Asal</th>
+                <th className="py-4 px-5">Tindakan &amp; Diagnosis</th>
+                <th className="py-4 px-5">DPJP</th>
+                <th className="py-4 px-5">Petugas Input</th>
+                <th className="py-4 px-4">Jenis</th>
+                <th className="py-4 px-4">Status</th>
+                <th className="py-4 px-5 text-right print:hidden">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-200 text-sm sm:text-sm">
+            <tbody className="divide-y divide-ink-200 text-base">
               {filteredSchedules.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-12 text-center text-ink-500">
@@ -369,14 +369,14 @@ export default function AllRecapView({
                   const roomObj = rooms.find((r) => r.id === item.roomId);
                   return (
                     <tr key={item.id} className="hover:bg-ink-50/80 transition-colors">
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-4 px-5 whitespace-nowrap">
                         <div className="font-semibold text-ink-900">{item.tanggal}</div>
                         <div className="text-sm text-ink-600">
                           {item.jamMulai} – {formatHour(getEndHour(item.jamMulai, item.durasiJam))}{' '}
                           <span className="font-semibold text-maroon-700">({item.durasiJam} jam)</span>
                         </div>
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="py-4 px-4 whitespace-nowrap">
                         <span
                           className={`inline-block px-2.5 py-1 rounded-lg text-sm font-bold border ${
                             roomObj?.badgeClass || 'bg-ink-100 text-ink-800'
@@ -385,33 +385,33 @@ export default function AllRecapView({
                           {item.roomId}
                         </span>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-4 px-5">
                         <div className="font-bold text-ink-900">{item.namaPasien}</div>
                         <div className="text-sm font-mono text-ink-500">
                           RM: {item.noRM} • {item.usia}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-sm text-ink-700">{item.unitAsal}</td>
-                      <td className="py-3 px-4 max-w-xs">
+                      <td className="py-4 px-5 text-sm text-ink-700">{item.unitAsal}</td>
+                      <td className="py-4 px-5 max-w-xs">
                         <div className="font-semibold text-maroon-800">{item.tindakan}</div>
                         <div className="text-sm text-ink-500 truncate">{item.diagnosis}</div>
                       </td>
-                      <td className="py-3 px-4 text-sm">
+                      <td className="py-4 px-5 text-sm">
                         <div className="font-semibold text-ink-800">{item.dpjp}</div>
                       </td>
-                      <td className="py-3 px-4 text-sm">
+                      <td className="py-4 px-5 text-sm">
                         <div className="font-semibold text-ink-800">{item.inputBy || '-'}</div>
                         <div className="text-sm text-ink-500">
                           {item.inputEmail || item.inputUnit || ''}
                         </div>
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="py-4 px-4 whitespace-nowrap">
                         <JenisBadge jenis={item.jenis} />
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="py-4 px-4 whitespace-nowrap">
                         <StatusBadge status={item.status} />
                       </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap print:hidden">
+                      <td className="py-4 px-5 text-right whitespace-nowrap print:hidden">
                         <div className="inline-flex items-center gap-1">
                           <button
                             onClick={() => onSelectDetail(item)}

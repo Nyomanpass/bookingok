@@ -45,6 +45,16 @@ async function apiRequest(path, options = {}) {
     // Backend selalu membalas JSON (lihat error handler di server/index.js).
     // Bila sampai di sini, yang menjawab bukan backend SIM-OK — misalnya proxy
     // atau halaman galat server web.
+    // Kasus paling sering: proxy Vite hidup tetapi backend di baliknya mati,
+    // sehingga yang kembali adalah halaman galat proxy, bukan JSON.
+    if (res.status >= 500) {
+      throw new ApiError(
+        res.status,
+        'Backend SIM-OK tidak merespons. Pastikan servernya berjalan ' +
+          '(jalankan "npm run dev" di folder proyek), lalu coba lagi.'
+      );
+    }
+
     throw new ApiError(
       res.status,
       `Server membalas dengan format tak terduga (HTTP ${res.status}). ` +
