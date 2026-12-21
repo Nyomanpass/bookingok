@@ -66,7 +66,9 @@ export function useGeserMendatar() {
       if (!el || !seret.current.aktif) return;
       const dx = e.clientX - seret.current.mulaiX;
       if (Math.abs(dx) > AMBANG_GESER) seret.current.bergerak = true;
-      el.scrollLeft = seret.current.mulaiScroll - dx;
+      // Koordinat pointer memakai ukuran visual, scrollLeft memakai ukuran layout.
+      const skala = el.offsetWidth > 0 ? el.getBoundingClientRect().width / el.offsetWidth : 1;
+      el.scrollLeft = seret.current.mulaiScroll - dx / (skala || 1);
     };
 
     const saatLepas = () => {

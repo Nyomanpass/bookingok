@@ -38,15 +38,8 @@ export const bookingsRouter = Router();
 
 const STATUS = ['Terjadwal', 'Berlangsung', 'Selesai', 'Dibatalkan'];
 
-// AB-12 / 4.4 — transisi status yang sah. Prototipe mengizinkan lompat ke
-// status mana pun (AB-13); di sini dibatasi sesuai diagram siklus hidup karena
-// data operasi adalah bagian rekam medis.
-const TRANSISI_SAH = {
-  Terjadwal: ['Berlangsung', 'Dibatalkan'],
-  Berlangsung: ['Selesai', 'Dibatalkan'],
-  Selesai: [],
-  Dibatalkan: [],
-};
+// Semua nilai STATUS dapat saling dikoreksi oleh petugas yang sudah login.
+// Riwayat perubahan tetap dicatat oleh trigger database.
 
 // Field yang WAJIB diabaikan dari body (PRD 6.4 / T-01 / T-06):
 // id, status, inputBy, inputEmail, inputUnit, createdAt — semuanya ditentukan
@@ -218,52 +211,58 @@ bookingsRouter.patch(
     if (!hasil.success) throw dariZod(hasil);
     const { status: statusBaru, alasan } = hasil.data;
 
-    const saatIni = await db
-      .select({ id: bookings.id, status: bookings.status })
-      .from(bookings)
-      .where(eq(bookings.kodeBooking, req.params.id))
-      .limit(1);
+    try {
+      await db.transaction(async (tx) => {
+        // Kunci baris agar perubahan bersamaan membaca status terakhir.
+        const saatIni = await tx
+          .select({ id: bookings.id, status: bookings.status })
+          .from(bookings)
+          .where(eq(bookings.kodeBooking, req.params.id))
+          .limit(1)
+          .for('update');
 
-    if (!saatIni[0]) throw notFound(`Booking "${req.params.id}" tidak ditemukan.`);
-    const statusLama = saatIni[0].status;
+        if (!saatIni[0]) throw notFound(`Booking "${req.params.id}" tidak ditemukan.`);
+        const statusLama = saatIni[0].status;
 
-    if (statusLama === statusBaru) {
-      return res.json({ id: req.params.id, status: statusBaru });
-    }
+        if (statusLama === statusBaru) {
+          return;
+        }
 
-    if (!TRANSISI_SAH[statusLama].includes(statusBaru)) {
-      throw unprocessable(
-        `Tidak dapat mengubah status dari "${statusLama}" ke "${statusBaru}".`
-      );
-    }
+        if (statusBaru === 'Dibatalkan' && !alasan?.trim()) {
+          throw unprocessable('Alasan pembatalan wajib diisi.');
+        }
 
-    if (statusBaru === 'Dibatalkan' && !alasan?.trim()) {
-      throw unprocessable('Alasan pembatalan wajib diisi.');
-    }
+        // Trigger log_status_change membaca app.current_user_id untuk mencatat
+        // siapa yang mengubah status.
+        await tx.execute(sql`SELECT set_config('app.current_user_id', ${req.user.id}, true)`);
+        await tx
+          .update(bookings)
+          .set({ status: statusBaru })
+          .where(eq(bookings.id, saatIni[0].id));
 
-    // Trigger log_status_change membaca app.current_user_id untuk mencatat
-    // siapa yang mengubah status.
-    await db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT set_config('app.current_user_id', ${req.user.id}, true)`);
-      await tx
-        .update(bookings)
-        .set({ status: statusBaru })
-        .where(eq(bookings.id, saatIni[0].id));
-
-      // Trigger sudah menyisipkan baris riwayat; lengkapi alasannya.
-      if (alasan?.trim()) {
-        await tx.execute(sql`
-          UPDATE booking_status_history
-             SET alasan = ${alasan.trim()}
-           WHERE id = (
-             SELECT id FROM booking_status_history
-              WHERE booking_id = ${saatIni[0].id}
-              ORDER BY changed_at DESC, id DESC
-              LIMIT 1
-           )
-        `);
+        // Trigger sudah menyisipkan baris riwayat; lengkapi alasannya.
+        if (alasan?.trim()) {
+          await tx.execute(sql`
+            UPDATE booking_status_history
+               SET alasan = ${alasan.trim()}
+             WHERE id = (
+               SELECT id FROM booking_status_history
+                WHERE booking_id = ${saatIni[0].id}
+                ORDER BY changed_at DESC, id DESC
+                LIMIT 1
+             )
+          `);
+        }
+      });
+    } catch (err) {
+      if (kodePg(err) === '23P01') {
+        throw conflict('Status tidak dapat diaktifkan kembali karena slot sudah dipakai booking lain. Pilih slot lain atau selesaikan benturan jadwal terlebih dahulu.');
       }
-    });
+      if (kodePg(err) === '23514') {
+        throw unprocessable(pesanPg(err) || 'Perubahan status melanggar aturan jadwal.');
+      }
+      throw err;
+    }
 
     res.json({ id: req.params.id, status: statusBaru });
   })

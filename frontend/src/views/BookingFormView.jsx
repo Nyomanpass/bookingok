@@ -19,6 +19,7 @@ import {
   formatDateIndo,
 } from '../lib/waktu.js';
 import JenisBadge from '../components/JenisBadge.jsx';
+import Dropdown from '../components/Dropdown.jsx';
 
 export default function BookingFormView({
   schedules,
@@ -166,11 +167,11 @@ export default function BookingFormView({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
       {/* Kolom Kiri: Form Pengisian Booking */}
-      <div className="lg:col-span-2 bg-white rounded-2xl border border-ink-200 shadow-xs overflow-hidden">
+      <div className="lg:col-span-2 bg-white rounded-2xl border border-ink-200 shadow-xs">
         {/* Judul "Formulir Booking" dihapus — mengulang judul halaman. Yang
             tersisa hanya keterangan singkat dan identitas penginput, karena
             nama itulah yang nanti tercatat permanen pada jadwalnya. */}
-        <div className="px-6 py-4 border-b border-ink-200 bg-ink-50 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 py-4 border-b border-ink-200 bg-ink-50 rounded-t-2xl flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-ink-500">
             1 slot = 1 jam · pilih jam mulai &amp; perkiraan durasi operasi
           </p>
@@ -231,7 +232,7 @@ export default function BookingFormView({
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
                   Penjamin
                 </label>
-                <select
+                <Dropdown aria-label="Penjamin"
                   value={form.penjamin}
                   onChange={(e) => handleChange('penjamin', e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-600"
@@ -241,7 +242,7 @@ export default function BookingFormView({
                       {penjamin}
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
             </div>
           </div>
@@ -257,7 +258,7 @@ export default function BookingFormView({
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
                   Unit asal <span className="text-maroon-600/70">*</span>
                 </label>
-                <select
+                <Dropdown aria-label="Unit asal"
                   value={form.unitAsal}
                   onChange={(e) => handleChange('unitAsal', e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-600"
@@ -267,7 +268,7 @@ export default function BookingFormView({
                       {unit}
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
 
               <div>
@@ -355,7 +356,7 @@ export default function BookingFormView({
                 </div>
 
                 {!useManualDpjp && activeDpjpList.length > 0 ? (
-                  <select
+                  <Dropdown aria-label="DPJP" searchable
                     required
                     value={form.dpjp}
                     onChange={(e) => handleChange('dpjp', e.target.value)}
@@ -367,7 +368,7 @@ export default function BookingFormView({
                         {doc.nama} ({doc.spesialisasi})
                       </option>
                     ))}
-                  </select>
+                  </Dropdown>
                 ) : (
                   <input
                     type="text"
@@ -407,7 +408,7 @@ export default function BookingFormView({
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
                   Kamar operasi <span className="text-maroon-600/70">*</span>
                 </label>
-                <select
+                <Dropdown aria-label="Kamar operasi"
                   value={form.roomId}
                   onChange={(e) => handleChange('roomId', e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-600"
@@ -417,14 +418,14 @@ export default function BookingFormView({
                       {room.shortName} — {room.specialty}
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
                   Jam mulai <span className="text-maroon-600/70">*</span>
                 </label>
-                <select
+                <Dropdown aria-label="Jam mulai"
                   value={form.jamMulai}
                   onChange={(e) => handleChange('jamMulai', e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-600"
@@ -438,14 +439,14 @@ export default function BookingFormView({
                       </option>
                     );
                   })}
-                </select>
+                </Dropdown>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
                   Perkiraan durasi <span className="text-maroon-600/70">*</span>
                 </label>
-                <select
+                <Dropdown aria-label="Perkiraan durasi"
                   value={form.durasiJam}
                   onChange={(e) => handleChange('durasiJam', Number(e.target.value))}
                   className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base bg-white focus:outline-none focus:ring-2 focus:ring-maroon-600"
@@ -455,7 +456,7 @@ export default function BookingFormView({
                       {jam} jam
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
             </div>
 

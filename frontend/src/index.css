@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Skala seluruh halaman; kompensasi tinggi agar layout tetap memenuhi layar. */
+@media screen {
+  :root {
+    --skala-aplikasi: 0.75;
+  }
+
+  body {
+    zoom: var(--skala-aplikasi);
+  }
+
+  .min-h-screen {
+    min-height: calc(100vh / var(--skala-aplikasi));
+  }
+}
+
 /* ==========================================================================
    Dasar tampilan SIM-OK BROS Hospital
    ========================================================================== */

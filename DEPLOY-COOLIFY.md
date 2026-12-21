@@ -17,6 +17,10 @@ container aplikasi sendiri). PostgreSQL perlu menyediakan ekstensi `pgcrypto`,
 
 Buat aplikasi dari repositori Git proyek ini dengan pengaturan:
 
+Push seluruh proyek beserta `Dockerfile` dan `package-lock.json` ke repositori.
+Jangan hanya menempelkan Dockerfile pada resource tanpa Git: instruksi `COPY`
+membutuhkan source frontend dan backend dari repositori sebagai build context.
+
 | Pengaturan | Nilai |
 | --- | --- |
 | Build Pack / Build strategy | `Dockerfile` |
@@ -82,8 +86,9 @@ inisialisasi. Database harus sudah tersedia saat container aplikasi mulai.
 Nonaktifkan override Healthcheck pada dashboard Coolify untuk memakai
 `HEALTHCHECK` bawaan Dockerfile. Pemeriksaan ini menggunakan Node.js sehingga
 tidak memerlukan `curl` atau `wget`. Jika ingin override, gunakan tipe CMD dengan
-perintah yang sama seperti Dockerfile; HTTP check dashboard memerlukan curl/wget
-yang tidak disertakan dalam image ini.
+perintah yang sama seperti Dockerfile. Image juga menyertakan `curl` sehingga
+HTTP check dashboard dapat dipakai dengan method `GET`, scheme `http`, host
+`127.0.0.1`, port `3001`, path `/api/health`, dan start period `120` detik.
 
 Pastikan `https://domain-anda/api/health` mengembalikan `ok: true`, lalu buka
 halaman utama dan uji login. Jika tidak sehat, periksa `DATABASE_URL`, jaringan

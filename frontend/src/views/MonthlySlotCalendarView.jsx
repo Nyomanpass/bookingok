@@ -1,6 +1,6 @@
 // Kalender slot satu bulan penuh per kamar operasi.
-import { useState, useMemo } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useReferensi } from '../lib/referensi.js';
 import { useGeserMendatar } from '../lib/geser.js';
 import BilahGeser from '../components/BilahGeser.jsx';
@@ -21,6 +21,31 @@ export default function MonthlySlotCalendarView({
 }) {
   const { rooms, slotHours } = useReferensi();
   const geser = useGeserMendatar();
+  const headerScroll = useRef(null);
+  const stickyHeader = useRef(null);
+
+  useEffect(() => {
+    const body = geser.ref.current;
+    const header = headerScroll.current;
+    const topbar = document.getElementById('app-topbar');
+    if (!body || !header || !topbar) return undefined;
+    const syncHeader = () => { header.scrollLeft = body.scrollLeft; };
+    const syncBody = () => { body.scrollLeft = header.scrollLeft; };
+    const ukurHeader = () => {
+      if (stickyHeader.current) stickyHeader.current.style.top = `${topbar.offsetHeight}px`;
+    };
+    const observer = new ResizeObserver(ukurHeader);
+    observer.observe(topbar);
+    ukurHeader();
+    syncHeader();
+    body.addEventListener('scroll', syncHeader, { passive: true });
+    header.addEventListener('scroll', syncBody, { passive: true });
+    return () => {
+      observer.disconnect();
+      body.removeEventListener('scroll', syncHeader);
+      header.removeEventListener('scroll', syncBody);
+    };
+  }, [geser.ref, rooms.length]);
   const [roomChoice, setSelectedRoomId] = useState(rooms[0]?.id || '');
   const selectedRoomId = rooms.some(r => r.id === roomChoice) ? roomChoice : rooms[0]?.id || '';
 
@@ -191,51 +216,65 @@ export default function MonthlySlotCalendarView({
       </div>
 
       {/* Tabel Matriks Tanggal (1-31) x Jam Slot (07:00 - 21:00) */}
-      <div className="relative bg-white rounded-2xl border border-ink-200 shadow-xs">
+      <div className="relative isolate bg-white rounded-2xl border border-ink-200 shadow-xs">
         {/* Bayangan tepi — penanda masih ada kolom di arah itu */}
         {geser.adaKiri && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-[170px] w-8 z-30
+            className="pointer-events-none absolute inset-y-0 left-[190px] w-8 z-10
               bg-gradient-to-r from-ink-900/12 to-transparent"
           />
         )}
         {geser.adaKanan && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 z-30
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 z-10
               bg-gradient-to-l from-ink-900/12 to-transparent"
           />
         )}
 
-        <div
-          {...geser.sifatWadah}
-          id="matriks-slot"
-          className={`overflow-x-auto rounded-t-2xl select-none geser-mendatar ${
-            geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
-        >
-          <table className="w-full min-w-[2820px] text-base border-collapse table-fixed">
+        <div ref={stickyHeader} className="sticky top-0 z-20 rounded-t-2xl shadow-sm print:static">
+          <div ref={headerScroll} className="overflow-x-auto rounded-t-2xl geser-mendatar">
+          <table className="w-full min-w-[2820px] text-base border-separate border-spacing-0 table-fixed">
+            <colgroup><col style={{ width: 190 }} />{slotHours.map(h => <col key={h} />)}<col style={{ width: 100 }} /></colgroup>
             <thead className={`${activeRoomObj.accentHeader} text-white`}>
               <tr>
-                <th className={`py-4 px-4 text-left text-base font-semibold sticky left-0 z-30 w-[170px] border-r border-white/20 ${activeRoomObj.accentHeader}`}>
-                  Tanggal
+                <th scope="col" className={`py-3 px-4 text-left text-base font-semibold sticky top-0 left-0 z-30 w-[190px] border-r border-b border-white/20 ${activeRoomObj.accentHeader}`}>
+                  <span className="flex items-center gap-2"><CalendarDays className="w-4 h-4" aria-hidden="true" /> Tanggal</span>
+                  <span className="mt-1 block text-xs font-normal text-white/80 capitalize">{monthTitleIndo}</span>
                 </th>
                 {slotHours.map((h) => (
                   <th
                     key={h}
-                    className="py-3 px-2 text-center text-base font-semibold border-r border-white/15"
+                    scope="col"
+                    className={`sticky top-0 z-20 py-3 px-2 text-center text-base font-semibold border-r border-b border-white/15 ${activeRoomObj.accentHeader}`}
                   >
                     <div>{formatHour(h)}</div>
                     <div className="text-xs font-normal text-white/70">s/d {formatHour(h + 1)}</div>
                   </th>
                 ))}
-                <th className="py-3 px-3 text-center text-base font-semibold w-[100px] bg-black/15">
+                <th scope="col" className={`sticky top-0 z-20 py-3 px-3 text-center text-base font-semibold w-[100px] border-b border-white/15 ${activeRoomObj.accentHeader}`}>
                   Sisa Slot
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-200 text-base">
+          </table>
+          </div>
+        </div>
+        <div
+          {...geser.sifatWadah}
+          id="matriks-slot"
+          role="region"
+          aria-label={`Kalender slot ${activeRoomObj.shortName}, ${monthTitleIndo}`}
+          tabIndex={0}
+          className={`overflow-x-auto select-none geser-mendatar print:overflow-visible ${geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'}`}
+        >
+          <table className="w-full min-w-[2820px] text-base border-separate border-spacing-0 table-fixed">
+            <colgroup><col style={{ width: 190 }} />{slotHours.map(h => <col key={h} />)}<col style={{ width: 100 }} /></colgroup>
+            <thead className="sr-only">
+              <tr><th scope="col">Tanggal</th>{slotHours.map(h => <th scope="col" key={h}>{formatHour(h)} s/d {formatHour(h + 1)}</th>)}<th scope="col">Sisa Slot</th></tr>
+            </thead>
+            <tbody className="text-base [&_td]:border-b [&_td]:border-ink-200">
               {daysInMonth.map((day) => {
                 let rowEmptyCount = 0;
                 slotHours.forEach((h) => {
@@ -255,8 +294,11 @@ export default function MonthlySlotCalendarView({
                     }`}
                   >
                     {/* Kolom Tanggal Sticky */}
-                    <td
-                      className={`py-2 px-3 font-semibold sticky left-0 z-10 border-r border-ink-200 whitespace-nowrap ${
+                    <th
+                      scope="row"
+                      aria-current={isToday ? 'date' : undefined}
+                      title={formatDateIndo(day.dateStr)}
+                      className={`py-2 px-3 text-left font-semibold sticky left-0 z-10 border-r border-b border-ink-200 whitespace-nowrap ${
                         isToday
                           ? 'bg-gold-100 text-gold-950'
                           : day.isWeekend
@@ -264,17 +306,16 @@ export default function MonthlySlotCalendarView({
                           : 'bg-white text-ink-800'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span>
-                          {String(day.dayNum).padStart(2, '0')} ({day.dayName})
+                      <div className="flex items-center gap-3">
+                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold tabular-nums ${isToday ? 'bg-gold-600 text-white' : 'bg-ink-50 border border-ink-200 text-ink-800'}`}>
+                          {String(day.dayNum).padStart(2, '0')}
                         </span>
-                        {isToday && (
-                          <span className="px-1.5 py-0.5 rounded bg-gold-600 text-white text-sm font-bold">
-                            HARI INI
-                          </span>
-                        )}
+                        <div className="flex flex-col items-start gap-0.5">
+                          <span className="text-sm">{day.dayName}</span>
+                          {isToday && <span className="text-[10px] font-bold tracking-wide text-gold-900">HARI INI</span>}
+                        </div>
                       </div>
-                    </td>
+                    </th>
 
                     {/* 15 Kolom Slot Jam */}
                     {slotHours.map((h) => {

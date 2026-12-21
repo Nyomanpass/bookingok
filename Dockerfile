@@ -19,6 +19,11 @@ RUN npm ci --omit=dev --workspace backend --include-workspace-root --no-audit --
     && npm cache clean --force
 
 FROM base AS runtime
+# Mendukung HTTP health check dari dashboard Coolify.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV NODE_ENV=production \
     PORT=3001 \
     TZ=Asia/Makassar \
@@ -31,6 +36,7 @@ COPY --from=build /app/frontend/dist/ ./frontend/dist/
 
 USER node
 EXPOSE 3001
+STOPSIGNAL SIGTERM
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
     CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3001) + '/api/health', { signal: AbortSignal.timeout(4000) }).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"

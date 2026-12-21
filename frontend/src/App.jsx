@@ -49,6 +49,7 @@ import BrosHospitalLogo from './components/BrosHospitalLogo.jsx';
 import LayarMemuat from './components/LayarMemuat.jsx';
 import LayarGagalMuat from './components/LayarGagalMuat.jsx';
 import ScheduleDetailModal from './components/ScheduleDetailModal.jsx';
+import DeleteScheduleDialog from './components/DeleteScheduleDialog.jsx';
 import ReferensiProvider from './components/ReferensiProvider.jsx';
 import UnitEmailLoginScreen from './views/UnitEmailLoginScreen.jsx';
 import DashboardView from './views/DashboardView.jsx';
@@ -95,6 +96,7 @@ export default function App() {
   // --- Data dari server -----------------------------------------------------
   const [referensi, setReferensi] = useState(null);
   const [schedules, setSchedules] = useState([]);
+  const [jadwalAkanDihapus, setJadwalAkanDihapus] = useState(null);
   const [unitUsers, setUnitUsers] = useState([]);
   const [dpjpList, setDpjpList] = useState([]);
   const [memuatData, setMemuatData] = useState(false);
@@ -442,16 +444,24 @@ export default function App() {
   };
 
   // Handler Hapus Jadwal
-  const handleDeleteSchedule = async (id) => {
+  const handleDeleteSchedule = (id) => {
+    const jadwal = schedules.find((item) => item.id === id);
+    if (jadwal) setJadwalAkanDihapus(jadwal);
+  };
+
+  const confirmDeleteSchedule = async (id) => {
     try {
       await api.hapusBooking(id);
+      setSchedules((prev) => prev.filter((item) => item.id !== id));
       await segarkanJadwal();
       if (selectedScheduleDetail && selectedScheduleDetail.id === id) {
         setSelectedScheduleDetail(null);
       }
       showToast('Data jadwal tindakan telah dihapus.', 'info');
+      return true;
     } catch (err) {
       tanganiGalat(err);
+      return false;
     }
   };
 
@@ -705,7 +715,7 @@ export default function App() {
             ${sidebarRingkas ? 'lg:pl-[5.5rem]' : 'lg:pl-72'}`}
         >
           {/* Bilah atas */}
-          <header className="sticky top-0 z-30 bg-ink-50/90 backdrop-blur border-b border-ink-200/70 print:hidden">
+          <header id="app-topbar" className="sticky top-0 z-30 bg-ink-50/90 backdrop-blur border-b border-ink-200/70 print:hidden">
             <div className="px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <button
@@ -881,6 +891,13 @@ export default function App() {
         {/* ================================================================
             MODAL DETAIL TINDAKAN
         ================================================================ */}
+        {jadwalAkanDihapus && (
+          <DeleteScheduleDialog
+            schedule={jadwalAkanDihapus}
+            onClose={() => setJadwalAkanDihapus(null)}
+            onConfirm={confirmDeleteSchedule}
+          />
+        )}
         {selectedScheduleDetail && (
           <ScheduleDetailModal
             schedule={selectedScheduleDetail}

@@ -35,7 +35,8 @@ export default function BilahGeser({ ukuran, geserKe, geserSejauh, adaKiri, adaK
       const jalur = jalurRef.current;
       if (!jalur) return;
       const kotak = jalur.getBoundingClientRect();
-      const lebarPegangan = Math.max(LEBAR_PEGANGAN_MIN, kotak.width * rasioTampak);
+      const skala = jalur.offsetWidth > 0 ? kotak.width / jalur.offsetWidth : 1;
+      const lebarPegangan = Math.max(LEBAR_PEGANGAN_MIN * skala, kotak.width * rasioTampak);
       const ruangGerak = Math.max(1, kotak.width - lebarPegangan);
       // Titik yang ditekan dianggap sebagai tengah pegangan.
       const kiriPegangan = clientX - kotak.left - lebarPegangan / 2;
@@ -74,11 +75,12 @@ export default function BilahGeser({ ukuran, geserKe, geserSejauh, adaKiri, adaK
     const jalur = jalurRef.current;
     if (!jalur) return;
     const kotak = jalur.getBoundingClientRect();
+    const skala = jalur.offsetWidth > 0 ? kotak.width / jalur.offsetWidth : 1;
     seret.current = {
       mulaiX: e.clientX,
       mulaiPosisi: posisi,
       lebarJalur: kotak.width,
-      lebarPegangan: Math.max(LEBAR_PEGANGAN_MIN, kotak.width * rasioTampak),
+      lebarPegangan: Math.max(LEBAR_PEGANGAN_MIN * skala, kotak.width * rasioTampak),
     };
     setMenyeret(true);
   };
