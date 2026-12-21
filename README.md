@@ -159,6 +159,9 @@ Semua dijalankan dari folder akar:
 
 ### Memasang di server RS (produksi)
 
+Untuk deployment menggunakan Dockerfile di Coolify, ikuti
+[panduan deployment Coolify](DEPLOY-COOLIFY.md).
+
 ```bash
 npm install
 npm run build          # hasilnya di frontend/dist/
