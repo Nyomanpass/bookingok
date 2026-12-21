@@ -20,6 +20,8 @@ const sqlDir = join(dirname(fileURLToPath(import.meta.url)), 'sql');
 async function jalankan() {
   const client = await pool.connect();
   try {
+    // Serialkan inisialisasi saat beberapa container mulai bersamaan.
+    await client.query('SELECT pg_advisory_lock(734021, 1)');
     await client.query(`
       CREATE TABLE IF NOT EXISTS _migrations (
         nama        text PRIMARY KEY,
@@ -74,7 +76,11 @@ async function jalankan() {
         : `\n${jumlahBaru} migrasi berhasil diterapkan.`
     );
   } finally {
-    client.release();
+    try {
+      await client.query('SELECT pg_advisory_unlock(734021, 1)');
+    } finally {
+      client.release();
+    }
   }
 }
 

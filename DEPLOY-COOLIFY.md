@@ -53,23 +53,29 @@ Gunakan HTTPS karena cookie sesi produksi memiliki atribut `Secure`.
 
 ## 4. Deploy dan inisialisasi database
 
-Klik **Deploy**. Setelah container berjalan, buka Terminal aplikasi di Coolify dan
-jalankan dari `/app`:
+Klik **Deploy**. Setiap container mulai, startup otomatis melakukan:
 
-```sh
-npm run db:migrate
-npm run db:seed
-```
+1. Migrasi: membuat tabel pada database baru atau menerapkan migrasi yang belum
+   tercatat di `_migrations`. Migrasi yang sudah diterapkan dilewati.
+2. Seed: jika tabel `users` masih kosong, isi data referensi, DPJP, dan akun awal.
+   Jika sudah ada akun, seluruh seed dilewati tanpa mengganti password atau data.
+3. Jalankan server setelah migrasi dan seed berhasil. Jika gagal, container keluar
+   dengan status gagal; penyebabnya dapat dilihat di log aplikasi.
 
-Jalankan seed hanya pada pemasangan pertama untuk mengisi data referensi dan akun
-awal. Simpan password acak yang dicetak terminal di tempat aman. Aplikasi belum
-siap dipakai sebelum kedua perintah selesai. Health check hanya memeriksa koneksi
-database, bukan kelengkapan tabel atau akun.
+Tidak perlu menjalankan migrasi/seed manual setelah redeploy. Startup tidak memakai
+`--force` atau `db:reset`. Seed memakai satu transaksi agar kegagalan tidak
+meninggalkan sebagian akun. Lock PostgreSQL menserialkan migrasi/seed ketika
+beberapa container mulai bersamaan. Jika database lama pernah mengalami seed
+parsial dan sudah memiliki akun, startup tetap melewatinya; periksa manual.
 
-Pada pembaruan yang membawa migrasi baru, backup database dan jalankan
-`npm run db:migrate` dari container yang memuat kode baru pada jendela pemeliharaan.
-Migrasi dan seed sengaja tidak dijalankan otomatis setiap container restart.
-Jangan menjalankan `db:reset` pada database produksi.
+Pada instalasi pertama, simpan password acak yang dicetak di **Logs aplikasi
+Coolify** ke tempat aman. Password hanya dicetak saat akun dibuat, bukan pada
+redeploy berikutnya. Jangan set `SEED_PASSWORD` jika ingin password acak.
+
+Backup database sebelum deployment dengan migrasi baru. Migrasi baru tetap dapat
+mengubah skema/data sesuai SQL-nya; tinjau kompatibilitasnya dengan container lama
+saat rolling deployment. Health check diberi waktu awal 120 detik untuk proses
+inisialisasi. Database harus sudah tersedia saat container aplikasi mulai.
 
 ## 5. Health check dan verifikasi
 

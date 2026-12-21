@@ -32,7 +32,7 @@ COPY --from=build /app/frontend/dist/ ./frontend/dist/
 USER node
 EXPOSE 3001
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
     CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3001) + '/api/health', { signal: AbortSignal.timeout(4000) }).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-CMD ["node", "backend/src/index.js"]
+CMD ["sh", "-c", "node backend/src/db/migrate.js && node backend/src/db/seed.js && exec node backend/src/index.js"]

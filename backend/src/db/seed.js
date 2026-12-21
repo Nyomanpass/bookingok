@@ -11,7 +11,7 @@
 // SEED_PASSWORD di .env agar semua akun memakai password yang sama.
 // ============================================================================
 
-import { count } from 'drizzle-orm';
+import { count, sql } from 'drizzle-orm';
 import { db, pool } from './index.js';
 import {
   dpjp,
@@ -100,15 +100,17 @@ const AKUN_AWAL = [
   ['rawat.inap@gmail.com', 'Ns. Kadek Adi, S.Kep', 'Rawat Inap / Bangsal', 'unit'],
 ];
 
-async function jalankan() {
+async function tanam(db) {
+  // Lock yang sama dengan migrasi; pengecekan akun dilakukan setelah lock.
+  // Transaksi membatalkan seluruh seed jika salah satu langkah gagal.
+  await db.execute(sql`SELECT pg_advisory_xact_lock(734021, 1)`);
   // --- Pengaman: jangan menimpa data nyata tanpa disengaja ------------------
   const [{ jumlah: jumlahUser }] = await db.select({ jumlah: count() }).from(users);
   if (jumlahUser > 0 && !paksa) {
     console.log(
-      `\nDatabase sudah berisi ${jumlahUser} akun. Seed dibatalkan.\n` +
-        `Jalankan dengan --force bila memang ingin menambah/menimpa.\n`
+      `\nDatabase sudah berisi ${jumlahUser} akun. Seed dilewati; data tetap dipertahankan.\n`
     );
-    return;
+    return [];
   }
 
   console.log('\nMenanam data referensi...');
@@ -199,6 +201,12 @@ async function jalankan() {
     else console.log(`  · ${email} sudah ada, dilewati`);
   }
 
+  return kredensial;
+}
+
+async function jalankan() {
+  const kredensial = await db.transaction((tx) => tanam(tx));
+  // Cetak password hanya setelah seluruh data berhasil di-commit.
   // --- Cetak kredensial ----------------------------------------------------
   if (kredensial.length > 0) {
     const lebar = 74;
