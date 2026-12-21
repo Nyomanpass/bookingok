@@ -32,6 +32,7 @@ import {
   X,
   CalendarDays,
   Users,
+  Settings,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -57,6 +58,7 @@ import AllRecapView from './views/AllRecapView.jsx';
 import RoomRecapView from './views/RoomRecapView.jsx';
 import MasterDpjpManagementView from './views/MasterDpjpManagementView.jsx';
 import UnitUsersManagementView from './views/UnitUsersManagementView.jsx';
+import SettingsView from './views/SettingsView.jsx';
 
 // Bentuk data dari API disesuaikan dengan nama field yang dipakai komponen.
 const keAkunUnit = (u) => ({
@@ -201,6 +203,16 @@ export default function App() {
       tanganiGalat(err, 'Gagal menyegarkan daftar akun:');
     }
   }, [tanganiGalat]);
+
+  const segarkanMaster = useCallback(async () => {
+    const [ref, jadwal, dokter, akun] = await Promise.all([
+      api.referensi(), api.bookings(), api.dpjp(), api.users(),
+    ]);
+    setReferensi(ref);
+    setSchedules(jadwal);
+    setDpjpList(dokter.map(keDpjp));
+    setUnitUsers(akun.map(keAkunUnit));
+  }, []);
 
   // --- Pemulihan sesi saat halaman dimuat ----------------------------------
   useEffect(() => {
@@ -505,6 +517,7 @@ export default function App() {
             item: [
               { id: 'master-dpjp', label: 'Master DPJP', icon: Stethoscope },
               { id: 'akun-unit', label: 'Akun unit', icon: Users },
+              { id: 'settings', label: 'Pengaturan', icon: Settings },
             ],
           },
         ]
@@ -512,6 +525,10 @@ export default function App() {
   ];
 
   const HALAMAN = {
+    settings: {
+      jejak: 'Administrasi / Pengaturan',
+      judul: 'Pengaturan data master',
+    },
     dashboard: {
       jejak: 'Aktivitas / Dashboard',
       judul: 'Dashboard kamar operasi',
@@ -770,6 +787,7 @@ export default function App() {
 
           {/* Isi halaman */}
           <main className="flex-1 px-5 sm:px-8 pb-10">
+            {activeTab === 'settings' && isAdmin && <SettingsView onChanged={segarkanMaster} />}
             {activeTab === 'dashboard' && (
               <DashboardView
                 schedules={schedules}

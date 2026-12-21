@@ -35,7 +35,7 @@ export default function AllRecapView({
   onDeleteSchedule,
   onSelectDetail,
 }) {
-  const { rooms, units } = useReferensi();
+  const { allRooms: rooms, units } = useReferensi();
   const geser = useGeserMendatar();
   const [dateFrom, setDateFrom] = useState(getLocalTodayString(-7));
   const [dateTo, setDateTo] = useState(getLocalTodayString(7));

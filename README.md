@@ -79,7 +79,21 @@ Periksa koneksinya kapan saja lewat <http://localhost:3001/api/health>.
 ### Apa yang dilakukan `npm run setup`
 
 Menjalankan migrasi SQL, lalu menanam data referensi (4 kamar, 12 unit,
-11 spesialisasi, 4 penjamin), 8 DPJP, 5 akun unit, dan 12 jadwal operasi contoh.
+11 spesialisasi, 4 penjamin), 8 DPJP, dan 5 akun unit. Tabel `bookings` dan
+`booking_status_history` dibiarkan kosong pada instalasi baru. Seed tidak menghapus booking yang sudah ada.
+
+### Pengaturan data master (Admin)
+
+Menu **Administrasi → Pengaturan** menyediakan tambah, edit, hapus, pencarian,
+dan aktif/nonaktif untuk Unit, Spesialisasi, Penjamin, serta Kamar Operasi.
+Semua endpoint `/api/master/:jenis` dibatasi untuk admin. Data yang masih
+dirujuk oleh booking, akun, atau DPJP tidak dapat dihapus; gunakan nonaktifkan.
+Perubahan dicatat dalam audit log. Kode kamar tetap setelah dibuat, sedangkan
+nama, layanan, warna, jam mulai yang tersedia (07–21), dan urutan dapat diedit.
+Kamar nonaktif tetap tampil dalam rekap riwayat, tetapi tidak dapat dipilih
+untuk booking baru.
+
+Tes akses dan validasi API: `node --test backend/test/master.test.js`.
 
 Di akhir proses, **password tiap akun dicetak satu kali** — catat sekarang, karena
 password hanya disimpan dalam bentuk hash di database:
@@ -135,10 +149,9 @@ Semua dijalankan dari folder akar:
 | `npm run dev:frontend` | Jalankan antarmuka saja |
 | `npm run build` | Bangun frontend untuk produksi → `frontend/dist/` |
 | `npm start` | Jalankan mode produksi: satu proses melayani API **dan** hasil build |
-| `npm run setup` | `db:migrate` + `db:seed --demo` sekaligus |
+| `npm run setup` | `db:migrate` + `db:seed` sekaligus, tanpa booking contoh |
 | `npm run db:migrate` | Terapkan migrasi SQL yang belum dijalankan |
 | `npm run db:seed` | Isi data referensi, DPJP, dan akun unit |
-| `npm run db:seed -- --demo` | Sekalian 12 jadwal operasi contoh |
 | `npm run db:seed -- --force` | Paksa seed walau database sudah berisi |
 | `npm run db:reset -- --yes` | **Hapus seluruh tabel & data** (pengembangan saja) |
 | `npm run akun -- <perintah>` | Kelola akun & role akses dari terminal (lihat §5) |

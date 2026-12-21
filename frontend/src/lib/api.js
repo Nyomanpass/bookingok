@@ -92,6 +92,11 @@ export const api = {
 
   // --- Data referensi (kamar, unit, spesialisasi, penjamin, slot jam) ------
   referensi: () => apiRequest('/api/referensi'),
+  master: (jenis) => apiRequest(`/api/master/${encodeURIComponent(jenis)}`),
+  buatMaster: (jenis, data) => post(`/api/master/${encodeURIComponent(jenis)}`, data),
+  ubahMaster: (jenis, id, data) => put(`/api/master/${encodeURIComponent(jenis)}/${encodeURIComponent(id)}`, data),
+  toggleMaster: (jenis, id) => patch(`/api/master/${encodeURIComponent(jenis)}/${encodeURIComponent(id)}/toggle`),
+  hapusMaster: (jenis, id) => hapus(`/api/master/${encodeURIComponent(jenis)}/${encodeURIComponent(id)}`),
 
   // --- Booking ------------------------------------------------------------
   bookings: (filter) => {

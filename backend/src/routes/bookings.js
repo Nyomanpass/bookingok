@@ -150,7 +150,7 @@ bookingsRouter.post(
       );
     }
 
-    await pastikanKamarAda(b.roomId);
+    await pastikanKamarAda(b.roomId, jamMulai);
     const unitAsalId = await cariUnitIdByNama(b.unitAsal);
     const payerId = await cariPayerIdByNama(b.penjamin);
     const dokter = await cariDpjpByNama(b.dpjp);

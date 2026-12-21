@@ -90,6 +90,7 @@ const ALIAS_TOKEN = {
 
 export const REFERENSI_KOSONG = {
   rooms: [],
+  allRooms: [],
   units: [],
   specialties: [],
   payers: [],
@@ -107,6 +108,10 @@ export function lengkapiReferensi(nilai) {
     ...REFERENSI_KOSONG,
     ...nilai,
     rooms: (nilai.rooms || []).map((room) => {
+      const token = ALIAS_TOKEN[room.colorToken] || room.colorToken;
+      return { ...room, ...(TOKEN_WARNA[token] || TOKEN_WARNA.ink) };
+    }),
+    allRooms: (nilai.allRooms || nilai.rooms || []).map((room) => {
       const token = ALIAS_TOKEN[room.colorToken] || room.colorToken;
       return { ...room, ...(TOKEN_WARNA[token] || TOKEN_WARNA.ink) };
     }),

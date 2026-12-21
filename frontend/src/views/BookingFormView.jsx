@@ -33,14 +33,14 @@ export default function BookingFormView({
   const { rooms, units, payers, slotHours, durationOptions } = useReferensi();
   const defaultUnit = units.includes(currentUser.unitAsal)
     ? currentUser.unitAsal
-    : units[0];
+    : units[0] || '';
 
   const defaultDpjpName = activeDpjpList[0]?.nama || '';
 
   const [form, setForm] = useState({
     tanggal: prefill?.tanggal || getLocalTodayString(0),
-    roomId: prefill?.roomId || 'OK-1',
-    jamMulai: prefill?.jamMulai || '08:00',
+    roomId: prefill?.roomId || rooms[0]?.id || '',
+    jamMulai: prefill?.jamMulai || formatHour(Math.max(8, rooms[0]?.slotStart || 7)),
     durasiJam: prefill?.durasiJam || 2,
     noRM: '',
     namaPasien: '',
@@ -75,7 +75,14 @@ export default function BookingFormView({
   }, [activeDpjpList, useManualDpjp, form.dpjp]);
 
   const handleChange = (field, value) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === 'roomId') {
+        const room = rooms.find(r => r.id === value);
+        if (room && (parseStartHour(prev.jamMulai) < room.slotStart || parseStartHour(prev.jamMulai) > room.slotEnd)) next.jamMulai = formatHour(room.slotStart);
+      }
+      return next;
+    });
   };
 
   // Kamar yang sedang dipilih — dipakai mewarnai panel peta slot agar
@@ -151,6 +158,10 @@ export default function BookingFormView({
       catatan: form.catatan.trim(),
     });
   };
+
+  if (!rooms.length || !units.length || !payers.length) {
+    return <p className="rounded-2xl border border-ink-200 bg-white p-6 text-ink-500">Booking belum tersedia. Hubungi admin untuk menambah atau mengaktifkan kamar operasi, unit, dan penjamin melalui Pengaturan.</p>;
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -422,7 +433,7 @@ export default function BookingFormView({
                     const hourStr = formatHour(h);
                     const isBooked = occupiedHoursSet.has(h);
                     return (
-                      <option key={h} value={hourStr}>
+                      <option key={h} value={hourStr} disabled={kamarTerpilih && (h < kamarTerpilih.slotStart || h > kamarTerpilih.slotEnd)}>
                         {hourStr} {isBooked ? '(Terisi)' : '(Kosong)'}
                       </option>
                     );

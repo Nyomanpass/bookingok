@@ -14,36 +14,39 @@ import { badRequest } from './errors.js';
 
 export async function cariUnitIdByNama(nama) {
   const baris = await db
-    .select({ id: units.id })
+    .select({ id: units.id, active: units.active })
     .from(units)
     .where(eq(units.name, nama))
     .limit(1);
   if (!baris[0]) {
     throw badRequest(`Unit asal "${nama}" tidak terdaftar pada data referensi.`);
   }
+  if (!baris[0].active) throw badRequest(`Unit asal "${nama}" sedang tidak aktif.`);
   return baris[0].id;
 }
 
 export async function cariPayerIdByNama(nama) {
   const baris = await db
-    .select({ id: payers.id })
+    .select({ id: payers.id, active: payers.active })
     .from(payers)
     .where(eq(payers.name, nama))
     .limit(1);
   if (!baris[0]) {
     throw badRequest(`Penjamin "${nama}" tidak terdaftar pada data referensi.`);
   }
+  if (!baris[0].active) throw badRequest(`Penjamin "${nama}" sedang tidak aktif.`);
   return baris[0].id;
 }
 
 export async function cariSpecialtyIdByNama(nama) {
   if (!nama) return null;
   const baris = await db
-    .select({ id: specialties.id })
+    .select({ id: specialties.id, active: specialties.active })
     .from(specialties)
     .where(eq(specialties.name, nama))
     .limit(1);
-  return baris[0]?.id ?? null;
+  if (!baris[0] || !baris[0].active) throw badRequest(`Spesialisasi "${nama}" tidak tersedia atau sedang tidak aktif.`);
+  return baris[0].id;
 }
 
 // Mengembalikan { id, nama } DPJP berdasarkan namanya. `id` dipakai sebagai FK,
@@ -64,15 +67,18 @@ export async function cariDpjpByNama(nama) {
   return baris[0];
 }
 
-export async function pastikanKamarAda(roomId) {
+export async function pastikanKamarAda(roomId, jamMulai) {
   const baris = await db
-    .select({ id: operatingRooms.id, active: operatingRooms.active })
+    .select({ id: operatingRooms.id, active: operatingRooms.active, slotStart: operatingRooms.slotStart, slotEnd: operatingRooms.slotEnd })
     .from(operatingRooms)
     .where(eq(operatingRooms.id, roomId))
     .limit(1);
 
   if (!baris[0]) throw badRequest(`Kamar operasi "${roomId}" tidak dikenal.`);
   if (!baris[0].active) throw badRequest(`Kamar operasi "${roomId}" sedang tidak aktif.`);
+  if (jamMulai !== undefined && (jamMulai < baris[0].slotStart || jamMulai > baris[0].slotEnd)) {
+    throw badRequest(`Jam mulai untuk kamar "${roomId}" harus antara ${baris[0].slotStart}:00 dan ${baris[0].slotEnd}:00.`);
+  }
   return baris[0].id;
 }
 

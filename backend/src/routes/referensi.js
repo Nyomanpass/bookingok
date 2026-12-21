@@ -33,9 +33,9 @@ referensiRouter.get(
           colorToken: operatingRooms.colorToken,
           slotStart: operatingRooms.slotStart,
           slotEnd: operatingRooms.slotEnd,
+          active: operatingRooms.active,
         })
         .from(operatingRooms)
-        .where(eq(operatingRooms.active, true))
         .orderBy(asc(operatingRooms.sortOrder)),
 
       db
@@ -67,7 +67,8 @@ referensiRouter.get(
     for (let j = mulai; j <= akhir; j += 1) slotHours.push(j);
 
     res.json({
-      rooms: kamar,
+      rooms: kamar.filter(k => k.active),
+      allRooms: kamar,
       units: daftarUnit.map((u) => u.name),
       specialties: daftarSpesialisasi.map((s) => s.name),
       payers: daftarPenjamin.map((p) => p.name),

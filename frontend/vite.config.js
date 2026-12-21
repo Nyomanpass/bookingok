@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
@@ -5,7 +6,9 @@ import { defineConfig, loadEnv } from 'vite';
 export default defineConfig(({ mode }) => {
   // PORT backend dibaca dari backend/.env supaya kedua sisi tidak bisa
   // berbeda pendapat soal nomor port.
-  const env = loadEnv(mode, new URL('../backend', import.meta.url).pathname, '');
+  // fileURLToPath (bukan .pathname) agar jalurnya benar juga di Windows;
+  // .pathname menghasilkan "/C:/..." yang terbaca sebagai "C:\C:\...".
+  const env = loadEnv(mode, fileURLToPath(new URL('../backend', import.meta.url)), '');
   const portBackend = env.PORT || '3001';
 
   return {

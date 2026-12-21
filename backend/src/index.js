@@ -20,6 +20,7 @@ import { bookingsRouter } from './routes/bookings.js';
 import { dpjpRouter } from './routes/dpjp.js';
 import { referensiRouter } from './routes/referensi.js';
 import { usersRouter } from './routes/users.js';
+import { masterRouter } from './routes/master.js';
 
 // backend/src/ -> backend/ -> akar proyek
 const akarProyek = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -49,6 +50,7 @@ app.use('/api/referensi', muatPengguna, referensiRouter);
 app.use('/api/bookings', muatPengguna, bookingsRouter);
 app.use('/api/users', muatPengguna, usersRouter);
 app.use('/api/dpjp', muatPengguna, dpjpRouter);
+app.use('/api/master', muatPengguna, masterRouter);
 
 // ---------------------------------------------------------------------------
 // Frontend hasil build (produksi: satu origin dengan API).

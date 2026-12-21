@@ -9,9 +9,9 @@ import { useGeserMendatar } from '../lib/geser.js';
 import JenisBadge from '../components/JenisBadge.jsx';
 
 export default function RoomRecapView({ schedules, onSelectDetail }) {
-  const { rooms } = useReferensi();
+  const { allRooms: rooms } = useReferensi();
   const geser = useGeserMendatar();
-  const [selectedRoomId, setSelectedRoomId] = useState('OK-1');
+  const [selectedRoomId, setSelectedRoomId] = useState(rooms[0]?.id || '');
   const [dateFrom, setDateFrom] = useState(getLocalTodayString(-7));
   const [dateTo, setDateTo] = useState(getLocalTodayString(7));
 
@@ -51,6 +51,8 @@ export default function RoomRecapView({ schedules, onSelectDetail }) {
     [roomStats, selectedRoomId]
   );
 
+  if (!activeRoomDetail) return <p className="kartu p-6 text-ink-500">Belum ada kamar operasi. Tambahkan melalui Pengaturan.</p>;
+
   return (
     <div className="min-w-0 space-y-5">
       {/* Penyaring periode dan kamar */}
@@ -63,7 +65,7 @@ export default function RoomRecapView({ schedules, onSelectDetail }) {
           <button type="button" onClick={() => {
             setDateFrom(getLocalTodayString(-7));
             setDateTo(getLocalTodayString(7));
-            setSelectedRoomId('OK-1');
+            setSelectedRoomId(rooms[0]?.id || '');
             geser.geserKe(0);
           }} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-ink-200 px-4 text-sm font-semibold text-ink-600 hover:bg-ink-50/80 transition-colors">
             <RotateCcw className="h-4 w-4" /> Reset

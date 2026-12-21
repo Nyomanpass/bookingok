@@ -21,7 +21,8 @@ export default function MonthlySlotCalendarView({
 }) {
   const { rooms, slotHours } = useReferensi();
   const geser = useGeserMendatar();
-  const [selectedRoomId, setSelectedRoomId] = useState('OK-1');
+  const [roomChoice, setSelectedRoomId] = useState(rooms[0]?.id || '');
+  const selectedRoomId = rooms.some(r => r.id === roomChoice) ? roomChoice : rooms[0]?.id || '';
 
   const daysInMonth = useMemo(() => getDaysInMonthList(selectedMonth), [selectedMonth]);
 
@@ -83,6 +84,8 @@ export default function MonthlySlotCalendarView({
   }, [selectedMonth]);
 
   const todayStr = getLocalTodayString(0);
+
+  if (!activeRoomObj) return <p className="kartu p-6 text-ink-500">Belum ada kamar operasi aktif. Hubungi admin untuk menambah atau mengaktifkan kamar.</p>;
 
   return (
     <div className="space-y-5">

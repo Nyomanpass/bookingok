@@ -30,7 +30,7 @@ try {
   console.log('\nMenghapus schema public...');
   await client.query('DROP SCHEMA public CASCADE');
   await client.query('CREATE SCHEMA public');
-  console.log('Selesai. Jalankan berikutnya:\n  npm run db:migrate\n  npm run db:seed -- --demo\n');
+  console.log('Selesai. Jalankan berikutnya:\n  npm run db:migrate\n  npm run db:seed\n');
 } catch (err) {
   console.error('[SIM-OK] Reset gagal:', err.message);
   process.exitCode = 1;

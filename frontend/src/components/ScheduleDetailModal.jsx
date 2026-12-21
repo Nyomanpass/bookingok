@@ -12,7 +12,7 @@ import StatusBadge from './StatusBadge.jsx';
 import JenisBadge from './JenisBadge.jsx';
 
 export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus, onDeleteSchedule }) {
-  const { rooms } = useReferensi();
+  const { allRooms: rooms } = useReferensi();
   const roomObj = rooms.find((r) => r.id === schedule.roomId);
   const endJam = formatHour(getEndHour(schedule.jamMulai, schedule.durasiJam));
 
