@@ -2,6 +2,8 @@
 // PRD 6.5 — Akun Unit (seluruhnya khusus Admin)
 //   GET    /api/users
 //   POST   /api/users
+//   PUT    /api/users/:id                 edit nama, email, unit, peran
+//   POST   /api/users/:id/reset-password  setel password baru oleh Admin
 //   PATCH  /api/users/:id/toggle
 //   DELETE /api/users/:id
 //
@@ -40,6 +42,14 @@ const skemaUserBaru = z.object({
       env.minPasswordLength,
       `Password minimal ${env.minPasswordLength} karakter.`
     ),
+});
+
+const skemaUbahUser = skemaUserBaru.omit({ password: true }).extend({
+  role: z.enum(['admin', 'unit']),
+});
+
+const skemaResetPassword = z.object({
+  password: skemaUserBaru.shape.password,
 });
 
 // Jangan pernah mengembalikan password_hash (PRD 6.5).
@@ -113,6 +123,92 @@ usersRouter.post(
       role: baru.role,
       aktif: true,
     });
+  })
+);
+
+usersRouter.put(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    const target = await ambilUser(req.params.id);
+    const hasil = skemaUbahUser.safeParse(req.body);
+    if (!hasil.success) throw dariZod(hasil);
+    const data = hasil.data;
+
+    // Admin tidak boleh menurunkan perannya sendiri: ia akan langsung
+    // kehilangan akses ke halaman ini di tengah sesi.
+    if (target.id === req.user.id && data.role !== target.role) {
+      throw conflict('Tidak dapat mengubah peran akun yang sedang Anda gunakan login.');
+    }
+
+    const unitId = await cariUnitIdByNama(data.unitAsal);
+    try {
+      await db
+        .update(users)
+        .set({ email: data.email, namaPetugas: data.namaPetugas, unitId, role: data.role })
+        .where(eq(users.id, target.id));
+    } catch (err) {
+      if (kodePg(err) === '23505') throw conflict(`Email "${data.email}" sudah dipakai akun lain.`);
+      if (kodePg(err) === '23514') throw conflict('Minimal satu akun Admin aktif harus tersedia.');
+      throw err;
+    }
+
+    // Perubahan peran harus langsung berlaku, jadi sesi lama dicabut.
+    if (target.id !== req.user.id && data.role !== target.role) {
+      await hapusSesiPengguna(target.id);
+    }
+
+    await db.insert(auditLog).values({
+      actorId: req.user.id,
+      actorEmail: req.user.email,
+      action: 'user.update',
+      entity: 'users',
+      entityId: target.id,
+      payloadLama: {
+        email: target.email,
+        namaPetugas: target.namaPetugas,
+        unitAsal: target.unitAsal,
+        role: target.role,
+      },
+      payloadBaru: {
+        email: data.email,
+        namaPetugas: data.namaPetugas,
+        unitAsal: data.unitAsal,
+        role: data.role,
+      },
+    });
+
+    res.json(await ambilUser(target.id));
+  })
+);
+
+usersRouter.post(
+  '/:id/reset-password',
+  asyncHandler(async (req, res) => {
+    const target = await ambilUser(req.params.id);
+    const hasil = skemaResetPassword.safeParse(req.body);
+    if (!hasil.success) throw dariZod(hasil);
+
+    // Pemilik akun wajib mengganti password ini sendiri setelah login.
+    await db
+      .update(users)
+      .set({ passwordHash: await hashPassword(hasil.data.password), mustChangePw: true })
+      .where(eq(users.id, target.id));
+
+    // Paksa login ulang dengan password baru di semua perangkat — kecuali
+    // admin yang mereset password akunnya sendiri dari sesi ini.
+    if (target.id !== req.user.id) await hapusSesiPengguna(target.id);
+
+    // Password tidak pernah ditulis ke audit_log.
+    await db.insert(auditLog).values({
+      actorId: req.user.id,
+      actorEmail: req.user.email,
+      action: 'user.reset_password',
+      entity: 'users',
+      entityId: target.id,
+      payloadBaru: { email: target.email },
+    });
+
+    res.json({ ok: true });
   })
 );
 

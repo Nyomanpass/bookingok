@@ -1,6 +1,7 @@
 // Pengelolaan akun email unit — khusus Admin (PRD 6.5).
 import { useState } from 'react';
-import { Trash2, UserPlus, Search } from 'lucide-react';
+import { Trash2, UserPlus, Search, Pencil, KeyRound } from 'lucide-react';
+import { EditAkunDialog, ResetPasswordDialog } from '../components/AkunDialogs.jsx';
 import BilahGeser from '../components/BilahGeser.jsx';
 import { useGeserMendatar } from '../lib/geser.js';
 import { useReferensi } from '../lib/referensi.js';
@@ -11,7 +12,11 @@ export default function UnitUsersManagementView({
   onAddUser,
   onToggleUser,
   onDeleteUser,
+  onUpdateUser,
+  onResetPassword,
 }) {
+  const [akunDiedit, setAkunDiedit] = useState(null);
+  const [akunDireset, setAkunDireset] = useState(null);
   const geser = useGeserMendatar();
   const { units } = useReferensi();
   const [searchTerm, setSearchTerm] = useState('');
@@ -169,9 +174,9 @@ export default function UnitUsersManagementView({
 
         <div {...geser.sifatWadah} id="tabel-akun-unit" role="region" aria-label="Daftar akun unit" tabIndex={0}
           className={`overflow-x-auto geser-mendatar select-none ${geser.menggeser ? 'cursor-grabbing' : 'cursor-grab'}`}>
-          <table className="w-full min-w-[1240px] table-fixed text-left border-collapse">
+          <table className="w-full min-w-[1290px] table-fixed text-left border-collapse">
             <colgroup>
-              {[290, 240, 240, 130, 130, 210].map((width, index) => <col key={index} style={{ width }} />)}
+              {[270, 220, 230, 110, 120, 340].map((width, index) => <col key={index} style={{ width }} />)}
             </colgroup>
             <thead>
               <tr className="bg-ink-50 border-b border-ink-200 text-sm font-semibold text-ink-600">
@@ -217,8 +222,25 @@ export default function UnitUsersManagementView({
                       </span>
                     </td>
                     <td className="py-4 px-5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          onClick={() => setAkunDiedit(u)}
+                          title="Edit akun"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-ink-200 hover:bg-ink-100 text-sm font-semibold text-ink-700 cursor-pointer"
+                        >
+                          <Pencil className="w-4 h-4" /> Edit
+                        </button>
+                        {!isSelf && (
+                          <button
+                            onClick={() => setAkunDireset(u)}
+                            title="Reset password akun ini"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gold-200 hover:bg-gold-50 text-sm font-semibold text-gold-800 cursor-pointer"
+                          >
+                            <KeyRound className="w-4 h-4" /> Reset
+                          </button>
+                        )}
                       {!isSelf ? (
-                        <div className="inline-flex items-center gap-1.5">
+                        <>
                           <button
                             onClick={() => onToggleUser(u.id)}
                             title={u.active ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
@@ -233,10 +255,11 @@ export default function UnitUsersManagementView({
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                        </div>
+                        </>
                       ) : (
                         <span className="text-sm text-ink-400 italic">Sedang Login</span>
                       )}
+                      </div>
                     </td>
                   </tr>
                 );
@@ -244,6 +267,21 @@ export default function UnitUsersManagementView({
             </tbody>
           </table>
         </div>
+        {akunDiedit && (
+          <EditAkunDialog
+            akun={akunDiedit}
+            isSelf={currentUser?.id === akunDiedit.id}
+            onClose={() => setAkunDiedit(null)}
+            onSave={onUpdateUser}
+          />
+        )}
+        {akunDireset && (
+          <ResetPasswordDialog
+            akun={akunDireset}
+            onClose={() => setAkunDireset(null)}
+            onReset={onResetPassword}
+          />
+        )}
         <BilahGeser controlsId="tabel-akun-unit" ukuran={geser.ukuran} geserKe={geser.geserKe}
           geserSejauh={geser.geserSejauh} adaKiri={geser.adaKiri} adaKanan={geser.adaKanan} />
       </div>

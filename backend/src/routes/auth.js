@@ -2,24 +2,26 @@
 // PRD 6.3 — Autentikasi
 //   POST /api/login     publik
 //   POST /api/logout    (tambahan, PRD 6.7)
+//   POST /api/akun/password  ganti password akun sendiri (semua peran)
 //   GET  /api/session   (tambahan) — memulihkan sesi saat halaman dimuat ulang,
 //                        menggantikan pembacaan user dari localStorage
 // ============================================================================
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { eq } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import { units, users } from '../db/schema.js';
+import { auditLog, sessions, units, users } from '../db/schema.js';
 import { asyncHandler, dariZod, forbidden, unauthorized } from '../lib/errors.js';
-import { verifikasiPassword } from '../lib/password.js';
+import { hashPassword, verifikasiPassword } from '../lib/password.js';
 import {
   buatSesi,
   hapusCookieSesi,
   hapusSesi,
   pasangCookieSesi,
 } from '../lib/session.js';
-import { muatPengguna } from '../middleware/auth.js';
+import { muatPengguna, requireAuth } from '../middleware/auth.js';
+import { env } from '../env.js';
 
 export const authRouter = Router();
 
@@ -147,5 +149,52 @@ authRouter.get(
   muatPengguna,
   asyncHandler(async (req, res) => {
     res.json({ user: req.user ? bentukUser(req.user) : null });
+  })
+);
+
+// ---------------------------------------------------------------------------
+// POST /api/akun/password — setiap akun yang login boleh mengganti password-
+// nya sendiri cukup dengan password baru + konfirmasi.
+// Sesi lain milik akun ini (perangkat lain) dicabut; sesi yang sedang dipakai
+// tetap hidup supaya petugas tidak terlempar ke halaman login.
+// ---------------------------------------------------------------------------
+const skemaGantiPassword = z
+  .object({
+    passwordBaru: z
+      .string()
+      .min(env.minPasswordLength, `Password minimal ${env.minPasswordLength} karakter.`),
+    konfirmasi: z.string().min(1, 'Konfirmasi password wajib diisi.'),
+  })
+  .refine((d) => d.passwordBaru === d.konfirmasi, {
+    message: 'Konfirmasi password tidak sama dengan password baru.',
+    path: ['konfirmasi'],
+  });
+
+authRouter.post(
+  '/akun/password',
+  muatPengguna,
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const hasil = skemaGantiPassword.safeParse(req.body);
+    if (!hasil.success) throw dariZod(hasil);
+
+    await db
+      .update(users)
+      .set({ passwordHash: await hashPassword(hasil.data.passwordBaru), mustChangePw: false })
+      .where(eq(users.id, req.user.id));
+
+    await db
+      .delete(sessions)
+      .where(and(eq(sessions.userId, req.user.id), ne(sessions.id, req.sessionId)));
+
+    await db.insert(auditLog).values({
+      actorId: req.user.id,
+      actorEmail: req.user.email,
+      action: 'user.change_password',
+      entity: 'users',
+      entityId: req.user.id,
+    });
+
+    res.json({ ok: true });
   })
 );

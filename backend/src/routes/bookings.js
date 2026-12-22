@@ -3,6 +3,7 @@
 //   GET    /api/bookings
 //   POST   /api/bookings
 //   PATCH  /api/bookings/:id/status
+//   PATCH  /api/bookings/:id/jadwal    (pindah jadwal)
 //   DELETE /api/bookings/:id          (admin)
 //
 // Catatan: `:id` adalah kode_booking ('OK-2026-00042'), bukan uuid internal —
@@ -269,6 +270,122 @@ bookingsRouter.patch(
 );
 
 // ---------------------------------------------------------------------------
+// PATCH /api/bookings/:id/jadwal — pindah jadwal (reschedule).
+//
+// Mengubah tanggal, kamar, jam mulai, dan/atau durasi sebuah booking. Sama
+// seperti POST, bentrok TIDAK dicek dengan SELECT lebih dulu: UPDATE langsung
+// dijalankan dan constraint EXCLUDE yang memutuskan, sehingga dua petugas yang
+// memindahkan jadwal ke slot yang sama secara bersamaan tidak mungkin lolos
+// berdua. Baris booking itu sendiri tidak dianggap bentrok dengan dirinya.
+//
+// Hanya booking berstatus "Terjadwal" yang boleh dipindah — tindakan yang
+// sedang berlangsung, sudah selesai, atau dibatalkan tidak lagi punya slot
+// rencana yang masuk akal untuk digeser.
+// ---------------------------------------------------------------------------
+const STATUS_BOLEH_PINDAH = ['Terjadwal'];
+
+const skemaPindahJadwal = z.object({
+  tanggal: skemaBooking.shape.tanggal,
+  roomId: skemaBooking.shape.roomId,
+  jamMulai: skemaBooking.shape.jamMulai,
+  durasiJam: skemaBooking.shape.durasiJam,
+  alasan: z.string().optional().default(''),
+});
+
+bookingsRouter.patch(
+  '/:id/jadwal',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const hasil = skemaPindahJadwal.safeParse(req.body);
+    if (!hasil.success) throw dariZod(hasil);
+    const b = hasil.data;
+
+    const jamMulai = jamKeAngka(b.jamMulai);
+    if (jamMulai < 7 || jamMulai > 21) {
+      throw unprocessable('Jam mulai harus antara 07:00 dan 21:00.');
+    }
+    if (jamMulai + b.durasiJam > 22) {
+      throw unprocessable(
+        `Operasi ${b.durasiJam} jam yang dimulai ${angkaKeJam(jamMulai)} ` +
+          `berakhir di luar jam operasional (maksimal selesai 22:00).`
+      );
+    }
+    await pastikanKamarAda(b.roomId, jamMulai);
+
+    let bookingId;
+    try {
+      await db.transaction(async (tx) => {
+        const saatIni = await tx.execute(sql`
+          SELECT id, status, to_char(tanggal, 'YYYY-MM-DD') AS tanggal,
+                 room_id, jam_mulai, durasi_jam
+            FROM bookings
+           WHERE kode_booking = ${req.params.id}
+           FOR UPDATE
+        `);
+        const lama = saatIni.rows[0];
+        if (!lama) throw notFound(`Booking "${req.params.id}" tidak ditemukan.`);
+        bookingId = lama.id;
+
+        if (!STATUS_BOLEH_PINDAH.includes(lama.status)) {
+          throw unprocessable(
+            `Jadwal berstatus "${lama.status}" tidak dapat dipindah. ` +
+              `Hanya jadwal berstatus "Terjadwal" yang bisa dipindah.`
+          );
+        }
+
+        const tidakBerubah =
+          lama.tanggal === b.tanggal &&
+          lama.room_id === b.roomId &&
+          Number(lama.jam_mulai) === jamMulai &&
+          Number(lama.durasi_jam) === b.durasiJam;
+        if (tidakBerubah) {
+          throw unprocessable('Jadwal baru sama dengan jadwal saat ini. Pilih slot yang berbeda.');
+        }
+
+        await tx
+          .update(bookings)
+          .set({ tanggal: b.tanggal, roomId: b.roomId, jamMulai, durasiJam: b.durasiJam })
+          .where(eq(bookings.id, lama.id));
+
+        await tx.insert(auditLog).values({
+          actorId: req.user.id,
+          actorEmail: req.user.email,
+          action: 'booking.reschedule',
+          entity: 'bookings',
+          entityId: req.params.id,
+          payloadLama: {
+            tanggal: lama.tanggal,
+            roomId: lama.room_id,
+            jamMulai: angkaKeJam(lama.jam_mulai),
+            durasiJam: Number(lama.durasi_jam),
+          },
+          payloadBaru: {
+            tanggal: b.tanggal,
+            roomId: b.roomId,
+            jamMulai: angkaKeJam(jamMulai),
+            durasiJam: b.durasiJam,
+            alasan: b.alasan.trim() || null,
+          },
+        });
+      });
+    } catch (err) {
+      const kode = kodePg(err);
+      if (kode === '23P01') {
+        throw conflict(
+          await pesanBentrok(b.roomId, b.tanggal, jamMulai, b.durasiJam, bookingId)
+        );
+      }
+      if (kode === '23514') {
+        throw unprocessable(pesanPg(err) || 'Jadwal baru melanggar aturan jadwal.');
+      }
+      throw err;
+    }
+
+    res.json(await ambilSatu(req.params.id));
+  })
+);
+
+// ---------------------------------------------------------------------------
 // DELETE /api/bookings/:id — dibatasi Admin (T-05).
 //
 // PRD menyarankan penghapusan lunak demi jejak audit rekam medis. Penghapusan
@@ -322,12 +439,15 @@ async function ambilSatu(kodeBooking) {
 
 // Mencari booking yang menabrak slot, hanya untuk menyusun pesan error.
 // Formatnya meniru pesan lokal prototipe agar pengalaman pengguna seragam.
-async function pesanBentrok(roomId, tanggal, jamMulai, durasiJam) {
+// `kecualiId` (uuid internal) dipakai saat pindah jadwal agar booking yang
+// sedang dipindah tidak dilaporkan bentrok dengan dirinya sendiri.
+async function pesanBentrok(roomId, tanggal, jamMulai, durasiJam, kecualiId = null) {
   const hasil = await db.execute(sql`
     SELECT nama_pasien, jam_mulai, durasi_jam
       FROM bookings
      WHERE room_id = ${roomId}
        AND status <> 'Dibatalkan'
+       AND (${kecualiId}::uuid IS NULL OR id <> ${kecualiId}::uuid)
        AND rentang_waktu && tsrange(
              ${tanggal}::date + (${jamMulai} * interval '1 hour'),
              ${tanggal}::date + (${jamMulai + durasiJam} * interval '1 hour'),

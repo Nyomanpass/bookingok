@@ -35,6 +35,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  KeyRound,
 } from 'lucide-react';
 
 import { ApiError, api, pesanGalat } from './lib/api.js';
@@ -50,6 +51,7 @@ import LayarMemuat from './components/LayarMemuat.jsx';
 import LayarGagalMuat from './components/LayarGagalMuat.jsx';
 import ScheduleDetailModal from './components/ScheduleDetailModal.jsx';
 import DeleteScheduleDialog from './components/DeleteScheduleDialog.jsx';
+import { GantiPasswordDialog } from './components/AkunDialogs.jsx';
 import ReferensiProvider from './components/ReferensiProvider.jsx';
 import UnitEmailLoginScreen from './views/UnitEmailLoginScreen.jsx';
 import DashboardView from './views/DashboardView.jsx';
@@ -120,6 +122,7 @@ export default function App() {
 
   // Modal Detail Tindakan
   const [selectedScheduleDetail, setSelectedScheduleDetail] = useState(null);
+  const [gantiPasswordTerbuka, setGantiPasswordTerbuka] = useState(false);
 
   // Notifikasi Toast
   const [toast, setToast] = useState(null);
@@ -304,6 +307,49 @@ export default function App() {
     }
   };
 
+  const handleUpdateUnitUser = async (userId, data) => {
+    try {
+      const tersimpan = await api.ubahUser(userId, {
+        email: data.email.trim().toLowerCase(),
+        namaPetugas: data.namaPetugas.trim(),
+        unitAsal: data.unitAsal,
+        role: data.role,
+      });
+      await segarkanAkun();
+      // Bila Admin mengedit akunnya sendiri, nama di header ikut berubah.
+      if (currentUser?.id === userId) {
+        setCurrentUser((prev) => keSesi({ ...prev, ...tersimpan }));
+      }
+      showToast(`Akun "${tersimpan.email}" berhasil diperbarui.`);
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) tanganiGalat(err);
+      return { ok: false, error: pesanGalat(err) };
+    }
+  };
+
+  const handleResetPasswordUser = async (userId, password) => {
+    try {
+      await api.resetPasswordUser(userId, password);
+      showToast('Password akun berhasil direset. Akun tersebut harus login ulang.');
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) tanganiGalat(err);
+      return { ok: false, error: pesanGalat(err) };
+    }
+  };
+
+  const handleGantiPasswordSaya = async (passwordBaru, konfirmasi) => {
+    try {
+      await api.gantiPasswordSaya(passwordBaru, konfirmasi);
+      showToast('Password Anda berhasil diganti.');
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) tanganiGalat(err);
+      return { ok: false, error: pesanGalat(err) };
+    }
+  };
+
   const handleToggleUnitUser = async (userId) => {
     try {
       const { aktif } = await api.toggleUser(userId);
@@ -436,6 +482,24 @@ export default function App() {
         setSelectedScheduleDetail((prev) => ({ ...prev, status: newStatus }));
       }
       showToast(`Status tindakan diperbarui menjadi "${newStatus}".`, 'info');
+      return true;
+    } catch (err) {
+      tanganiGalat(err);
+      return false;
+    }
+  };
+
+  // Handler Pindah Jadwal — bentrok diputuskan server (constraint EXCLUDE),
+  // pengecekan di browser hanya untuk memberi tahu petugas lebih awal.
+  const handleRescheduleBooking = async (id, jadwalBaru) => {
+    try {
+      const tersimpan = await api.pindahJadwalBooking(id, jadwalBaru);
+      await segarkanJadwal();
+      setSelectedScheduleDetail((prev) => (prev && prev.id === id ? tersimpan : prev));
+      showToast(
+        `Jadwal ${tersimpan.namaPasien} dipindah ke ${tersimpan.roomId}, ` +
+          `${tersimpan.tanggal} pukul ${tersimpan.jamMulai} (${tersimpan.durasiJam} jam).`
+      );
       return true;
     } catch (err) {
       tanganiGalat(err);
@@ -758,6 +822,17 @@ export default function App() {
 
                 <button
                   type="button"
+                  onClick={() => setGantiPasswordTerbuka(true)}
+                  title="Ganti password akun Anda"
+                  aria-label="Ganti password"
+                  className="p-2.5 rounded-xl text-ink-500 hover:text-maroon-700 hover:bg-white
+                    border border-transparent hover:border-ink-200 transition-colors cursor-pointer"
+                >
+                  <KeyRound className="w-5 h-5" />
+                </button>
+
+                <button
+                  type="button"
                   onClick={handleLogout}
                   title="Keluar dari sesi"
                   className="p-2.5 rounded-xl text-ink-500 hover:text-maroon-700 hover:bg-white
@@ -869,6 +944,8 @@ export default function App() {
                 onAddUser={handleAddUnitUser}
                 onToggleUser={handleToggleUnitUser}
                 onDeleteUser={handleDeleteUnitUser}
+                onUpdateUser={handleUpdateUnitUser}
+                onResetPassword={handleResetPasswordUser}
               />
             )}
           </main>
@@ -898,11 +975,20 @@ export default function App() {
             onConfirm={confirmDeleteSchedule}
           />
         )}
+        {gantiPasswordTerbuka && (
+          <GantiPasswordDialog
+            user={currentUser}
+            onClose={() => setGantiPasswordTerbuka(false)}
+            onChange={handleGantiPasswordSaya}
+          />
+        )}
         {selectedScheduleDetail && (
           <ScheduleDetailModal
             schedule={selectedScheduleDetail}
+            schedules={schedules}
             onClose={() => setSelectedScheduleDetail(null)}
             onUpdateStatus={handleUpdateStatus}
+            onReschedule={handleRescheduleBooking}
             onDeleteSchedule={handleDeleteSchedule}
           />
         )}

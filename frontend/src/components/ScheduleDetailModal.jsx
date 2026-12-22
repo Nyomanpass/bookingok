@@ -1,5 +1,5 @@
 // Modal detail satu tindakan operasi, termasuk aksi ubah status & hapus.
-import { Trash2, X, Info, CircleAlert, LoaderCircle } from 'lucide-react';
+import { Trash2, X, Info, CircleAlert, LoaderCircle, CalendarClock } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useReferensi } from '../lib/referensi.js';
 import { formatHour, getEndHour, formatDateIndo } from '../lib/waktu.js';
@@ -10,9 +10,12 @@ import {
 } from '../lib/status.js';
 import StatusBadge from './StatusBadge.jsx';
 import JenisBadge from './JenisBadge.jsx';
+import RescheduleForm from './RescheduleForm.jsx';
 
-export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus, onDeleteSchedule }) {
+export default function ScheduleDetailModal({ schedule, schedules = [], onClose, onUpdateStatus, onReschedule, onDeleteSchedule }) {
   const [menyimpan, setMenyimpan] = useState(false);
+  const [formPindah, setFormPindah] = useState(false);
+  const bolehPindahJadwal = schedule.status === 'Terjadwal' && Boolean(onReschedule);
   const [formPembatalan, setFormPembatalan] = useState(false);
   const [alasanPembatalan, setAlasanPembatalan] = useState('');
   const [galatPembatalan, setGalatPembatalan] = useState('');
@@ -74,7 +77,13 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
 
   return (
     <div className="fixed inset-0 z-50 bg-ink-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden border border-ink-200">
+      <div
+        className={`bg-white rounded-2xl shadow-2xl w-full flex flex-col overflow-hidden border border-ink-200 transition-[max-width] duration-200 ${
+          formPindah
+            ? 'max-w-6xl h-[calc(100dvh-2rem)]'
+            : 'max-w-4xl max-h-[calc(100dvh-2rem)]'
+        }`}
+      >
         {/* Header Modal */}
         <div className={`${roomObj?.accentBg || 'bg-maroon-700'} text-white px-6 py-4 flex shrink-0 items-center justify-between gap-4`}>
           <div>
@@ -100,15 +109,28 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
         <div className="p-4 sm:p-6 space-y-4 text-sm min-h-0 overflow-y-auto break-words">
           <div className="flex flex-wrap items-center justify-between gap-3 bg-ink-50 p-3 rounded-xl border border-ink-200">
             <div>
-              <p className="text-sm text-ink-500">Kamar &amp; Slot Waktu</p>
               <p className="font-bold text-ink-900">
                 {roomObj?.name} • {schedule.jamMulai} – {endJam} ({schedule.durasiJam} Slot / Jam)
               </p>
               <p className="text-sm text-ink-600">{formatDateIndo(schedule.tanggal)}</p>
             </div>
-            <StatusBadge status={schedule.status} />
+            <div className="flex items-center gap-2">
+              <StatusBadge status={schedule.status} />
+              {bolehPindahJadwal && !formPindah && !formPembatalan && (
+                <button
+                  type="button"
+                  onClick={() => setFormPindah(true)}
+                  disabled={menyimpan}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-ink-300 bg-white text-sm font-semibold text-ink-800 hover:bg-ink-100 cursor-pointer"
+                >
+                  <CalendarClock className="w-4 h-4" aria-hidden="true" />
+                  Pindah Jadwal
+                </button>
+              )}
+            </div>
           </div>
 
+          {!formPindah && (<>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm [&>div]:min-w-0">
             <div className="p-3 rounded-xl border border-ink-200">
               <span className="text-ink-400 block">No. Rekam Medis</span>
@@ -154,10 +176,22 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
               <p>{schedule.catatan}</p>
             </div>
           )}
+          </>)}
 
           {/* Kontrol Ubah Status — hanya transisi yang sah yang bisa ditekan */}
           <div className="pt-2 border-t border-ink-200">
-            {formPembatalan ? (
+            {formPindah ? (
+              <RescheduleForm
+                schedule={schedule}
+                schedules={schedules}
+                onCancel={() => setFormPindah(false)}
+                onSubmit={async (jadwalBaru) => {
+                  const berhasil = await onReschedule(schedule.id, jadwalBaru);
+                  if (berhasil !== false) setFormPindah(false);
+                  return berhasil;
+                }}
+              />
+            ) : formPembatalan ? (
               <form
                 onSubmit={konfirmasiPembatalan}
                 onKeyDown={(event) => {
@@ -249,9 +283,9 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
                 );
               })}
             </div>
-            <p className="text-sm text-ink-500 mt-2 leading-relaxed" role="status">
-              {menyimpan ? 'Menyimpan perubahan status...' : 'Status dapat dikoreksi. Setiap perubahan tersimpan dalam riwayat.'}
-            </p>
+            {menyimpan && (
+              <p className="text-sm text-ink-500 mt-2" role="status">Menyimpan perubahan status...</p>
+            )}
             </>
             )}
           </div>
@@ -261,7 +295,7 @@ export default function ScheduleDetailModal({ schedule, onClose, onUpdateStatus,
         <div className="px-6 py-3.5 bg-ink-50 border-t border-ink-200 flex shrink-0 items-center justify-between">
           <button
             onClick={() => onDeleteSchedule(schedule.id)}
-            disabled={menyimpan || formPembatalan}
+            disabled={menyimpan || formPembatalan || formPindah}
             className="flex items-center gap-1.5 text-sm font-semibold text-maroon-600 hover:text-maroon-700 cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />

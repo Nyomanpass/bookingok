@@ -89,6 +89,8 @@ export const api = {
 
   // Mengembalikan { user } — user null bila belum login (bukan galat).
   session: () => apiRequest('/api/session'),
+  gantiPasswordSaya: (passwordBaru, konfirmasi) =>
+    post('/api/akun/password', { passwordBaru, konfirmasi }),
 
   // --- Data referensi (kamar, unit, spesialisasi, penjamin, slot jam) ------
   referensi: () => apiRequest('/api/referensi'),
@@ -106,11 +108,15 @@ export const api = {
   buatBooking: (booking) => post('/api/bookings', booking),
   ubahStatusBooking: (id, status, alasan) =>
     patch(`/api/bookings/${encodeURIComponent(id)}/status`, { status, alasan }),
+  pindahJadwalBooking: (id, jadwal) =>
+    patch(`/api/bookings/${encodeURIComponent(id)}/jadwal`, jadwal),
   hapusBooking: (id) => hapus(`/api/bookings/${encodeURIComponent(id)}`),
 
   // --- Akun unit (Admin) --------------------------------------------------
   users: () => apiRequest('/api/users'),
   buatUser: (user) => post('/api/users', user),
+  ubahUser: (id, data) => put(`/api/users/${id}`, data),
+  resetPasswordUser: (id, password) => post(`/api/users/${id}/reset-password`, { password }),
   toggleUser: (id) => patch(`/api/users/${id}/toggle`),
   hapusUser: (id) => hapus(`/api/users/${id}`),
 

@@ -8,11 +8,39 @@ export default defineConfig(({ mode }) => {
   // berbeda pendapat soal nomor port.
   // fileURLToPath (bukan .pathname) agar jalurnya benar juga di Windows;
   // .pathname menghasilkan "/C:/..." yang terbaca sebagai "C:\C:\...".
+  const nodeEnvSebelum = process.env.VITE_USER_NODE_ENV;
   const env = loadEnv(mode, fileURLToPath(new URL('../backend', import.meta.url)), '');
+  // loadEnv ikut menyerap NODE_ENV milik backend/.env (mis. "development")
+  // sehingga `vite build` menghasilkan bundel mode development. Frontend
+  // hanya butuh PORT dari berkas itu, jadi NODE_ENV-nya dibuang lagi.
+  if (nodeEnvSebelum === undefined) delete process.env.VITE_USER_NODE_ENV;
   const portBackend = env.PORT || '3001';
 
+  // Penanda versi build. Setiap `npm run build` (setiap redeploy) menghasilkan
+  // nilai baru. Nilai ini ditanam ke dalam kode frontend DAN ditulis ke
+  // dist/version.json, sehingga tab yang masih memakai kode lama bisa tahu
+  // bahwa server sudah menyajikan versi yang lebih baru.
+  const buildId = process.env.BUILD_ID || new Date().toISOString();
+
   return {
-    plugins: [react()],
+    plugins: [
+      react(),
+      {
+        name: 'sim-ok-version-json',
+        apply: 'build',
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'version.json',
+            source: JSON.stringify({ buildId }),
+          });
+        },
+      },
+    ],
+
+    define: {
+      __BUILD_ID__: JSON.stringify(buildId),
+    },
 
     server: {
       port: 5173,
