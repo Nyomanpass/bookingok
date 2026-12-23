@@ -15,6 +15,7 @@ import {
   date,
   index,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   smallint,
@@ -185,6 +186,13 @@ export const bookings = pgTable(
       .notNull()
       .references(() => payers.id),
     catatan: text('catatan'),
+
+    // Data fisik & tim dokter pendamping (migrasi 006) — untuk Display Ruang Dokter.
+    beratKg: numeric('berat_kg', { precision: 5, scale: 1 }),
+    tinggiCm: numeric('tinggi_cm', { precision: 5, scale: 1 }),
+    jenisKelamin: text('jenis_kelamin'),
+    dokterAnak: text('dokter_anak'),
+    dokterAnestesi: text('dokter_anestesi'),
 
     status: bookingStatus('status').notNull().default('Terjadwal'),
 

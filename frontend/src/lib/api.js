@@ -106,11 +106,18 @@ export const api = {
     return apiRequest(`/api/bookings${qs}`);
   },
   buatBooking: (booking) => post('/api/bookings', booking),
+  ubahBooking: (id, booking) => put(`/api/bookings/${encodeURIComponent(id)}`, booking),
   ubahStatusBooking: (id, status, alasan) =>
     patch(`/api/bookings/${encodeURIComponent(id)}/status`, { status, alasan }),
   pindahJadwalBooking: (id, jadwal) =>
     patch(`/api/bookings/${encodeURIComponent(id)}/jadwal`, jadwal),
   hapusBooking: (id) => hapus(`/api/bookings/${encodeURIComponent(id)}`),
+
+  // --- Display Acara OK (layar TV, wajib login) ---------------------------
+  dataDisplay: (kode, tanggal) => {
+    const qs = tanggal ? `?${new URLSearchParams({ tanggal })}` : '';
+    return apiRequest(`/api/display/data/${encodeURIComponent(kode)}${qs}`);
+  },
 
   // --- Akun unit (Admin) --------------------------------------------------
   users: () => apiRequest('/api/users'),

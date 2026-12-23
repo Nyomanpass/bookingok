@@ -36,6 +36,7 @@ import {
   ChevronLeft,
   ChevronRight,
   KeyRound,
+  Monitor,
 } from 'lucide-react';
 
 import { ApiError, api, pesanGalat } from './lib/api.js';
@@ -62,6 +63,7 @@ import RoomRecapView from './views/RoomRecapView.jsx';
 import MasterDpjpManagementView from './views/MasterDpjpManagementView.jsx';
 import UnitUsersManagementView from './views/UnitUsersManagementView.jsx';
 import SettingsView from './views/SettingsView.jsx';
+import AcaraOkView from './views/AcaraOkView.jsx';
 
 // Bentuk data dari API disesuaikan dengan nama field yang dipakai komponen.
 const keAkunUnit = (u) => ({
@@ -119,6 +121,9 @@ export default function App() {
 
   // State untuk prefill form booking saat klik dari slot kosong
   const [bookingPrefill, setBookingPrefill] = useState(null);
+
+  // Booking yang sedang diedit (form booking dalam mode edit); null = booking baru.
+  const [bookingEdit, setBookingEdit] = useState(null);
 
   // Modal Detail Tindakan
   const [selectedScheduleDetail, setSelectedScheduleDetail] = useState(null);
@@ -426,24 +431,31 @@ export default function App() {
   // dikirim ke server dan constraint EXCLUDE di PostgreSQL yang memutuskan,
   // sehingga dua petugas yang menekan "Simpan" bersamaan tidak mungkin lolos
   // berdua (PRD 5.6.1 / T-02).
+  const keDataBooking = (newBooking) => ({
+    tanggal: newBooking.tanggal,
+    roomId: newBooking.roomId,
+    jamMulai: newBooking.jamMulai,
+    durasiJam: Math.max(1, Number(newBooking.durasiJam) || 1),
+    noRM: newBooking.noRM,
+    namaPasien: newBooking.namaPasien,
+    usia: newBooking.usia || '',
+    unitAsal: newBooking.unitAsal,
+    diagnosis: newBooking.diagnosis || '',
+    tindakan: newBooking.tindakan,
+    dpjp: newBooking.dpjp,
+    jenis: newBooking.jenis,
+    penjamin: newBooking.penjamin,
+    catatan: newBooking.catatan || '',
+    beratKg: newBooking.beratKg || '',
+    tinggiCm: newBooking.tinggiCm || '',
+    gender: newBooking.gender || '',
+    dokterAnak: newBooking.dokterAnak || '',
+    dokterAnestesi: newBooking.dokterAnestesi || '',
+  });
+
   const handleAddBooking = async (newBooking) => {
     try {
-      const tersimpan = await api.buatBooking({
-        tanggal: newBooking.tanggal,
-        roomId: newBooking.roomId,
-        jamMulai: newBooking.jamMulai,
-        durasiJam: Math.max(1, Number(newBooking.durasiJam) || 1),
-        noRM: newBooking.noRM,
-        namaPasien: newBooking.namaPasien,
-        usia: newBooking.usia || '',
-        unitAsal: newBooking.unitAsal,
-        diagnosis: newBooking.diagnosis || '',
-        tindakan: newBooking.tindakan,
-        dpjp: newBooking.dpjp,
-        jenis: newBooking.jenis,
-        penjamin: newBooking.penjamin,
-        catatan: newBooking.catatan || '',
-      });
+      const tersimpan = await api.buatBooking(keDataBooking(newBooking));
 
       await segarkanJadwal();
       setSelectedDate(tersimpan.tanggal);
@@ -455,6 +467,35 @@ export default function App() {
           `${tersimpan.durasiJam} jam) tersimpan di ${tersimpan.roomId} ` +
           `dengan kode ${tersimpan.id}.`
       );
+      return true;
+    } catch (err) {
+      tanganiGalat(err);
+      return false;
+    }
+  };
+
+  // Edit booking: buka form booking dalam mode edit berisi data booking tsb.
+  const handleBukaEditBooking = (jadwal) => {
+    setSelectedScheduleDetail(null);
+    setBookingPrefill(null);
+    setBookingEdit(jadwal);
+    setActiveTab('booking');
+  };
+
+  const tutupEditBooking = () => {
+    setBookingEdit(null);
+    setActiveTab('dashboard');
+  };
+
+  const handleUpdateBooking = async (dataBaru) => {
+    try {
+      const tersimpan = await api.ubahBooking(bookingEdit.id, keDataBooking(dataBaru));
+      await segarkanJadwal();
+      setBookingEdit(null);
+      setSelectedDate(tersimpan.tanggal);
+      setSelectedMonth(tersimpan.tanggal.slice(0, 7));
+      setActiveTab('dashboard');
+      showToast(`Perubahan booking ${tersimpan.namaPasien} (${tersimpan.id}) berhasil disimpan.`);
       return true;
     } catch (err) {
       tanganiGalat(err);
@@ -566,6 +607,7 @@ export default function App() {
     return <LayarMemuat pesan="Memuat data jadwal operasi dari server..." />;
   }
 
+
   // Konfigurasi Navigasi Tab (Tab Master DPJP & Akun Unit muncul otomatis untuk User Admin)
   // --- Peta navigasi & identitas tiap halaman ------------------------------
   const grupNavigasi = [
@@ -575,6 +617,7 @@ export default function App() {
         { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
         { id: 'calendar', label: 'Kalender slot', icon: CalendarDays },
         { id: 'booking', label: 'Booking operasi', icon: PlusCircle },
+        { id: 'acara-ok', label: 'Acara OK', icon: Monitor },
       ],
     },
     {
@@ -611,6 +654,10 @@ export default function App() {
       jejak: 'Aktivitas / Kalender slot',
       judul: 'Kalender slot bulanan',
     },
+    'acara-ok': {
+      jejak: 'Aktivitas / Acara OK',
+      judul: 'Acara OK — display ruangan',
+    },
     booking: {
       jejak: 'Aktivitas / Booking operasi',
       judul: 'Booking operasi baru',
@@ -633,9 +680,13 @@ export default function App() {
     },
   };
 
-  const halaman = HALAMAN[activeTab] || HALAMAN.dashboard;
+  const halaman =
+    activeTab === 'booking' && bookingEdit
+      ? { jejak: 'Aktivitas / Edit booking', judul: `Edit booking ${bookingEdit.id}` }
+      : HALAMAN[activeTab] || HALAMAN.dashboard;
 
   const bukaTab = (id) => {
+    if (id === 'booking') setBookingEdit(null); // menu Booking = selalu booking baru
     setActiveTab(id);
     setSidebarTerbuka(false);
   };
@@ -857,6 +908,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setBookingPrefill(null);
+                    setBookingEdit(null);
                     setActiveTab('booking');
                   }}
                   className="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl
@@ -893,18 +945,22 @@ export default function App() {
               />
             )}
 
+            {activeTab === 'acara-ok' && <AcaraOkView schedules={schedules} />}
+
             {activeTab === 'booking' && (
               <BookingFormView
+                key={bookingEdit ? `edit-${bookingEdit.id}` : 'baru'}
+                editData={bookingEdit}
                 schedules={schedules}
                 currentUser={currentUser}
                 activeDpjpList={activeDpjpList}
                 isAdmin={isAdmin}
                 onOpenMasterDpjp={() => setActiveTab('master-dpjp')}
                 prefill={bookingPrefill}
-                onSubmitBooking={handleAddBooking}
+                onSubmitBooking={bookingEdit ? handleUpdateBooking : handleAddBooking}
                 onCancel={() => {
                   setBookingPrefill(null);
-                  setActiveTab('dashboard');
+                  tutupEditBooking();
                 }}
               />
             )}
@@ -989,6 +1045,7 @@ export default function App() {
             onClose={() => setSelectedScheduleDetail(null)}
             onUpdateStatus={handleUpdateStatus}
             onReschedule={handleRescheduleBooking}
+            onEdit={handleBukaEditBooking}
             onDeleteSchedule={handleDeleteSchedule}
           />
         )}

@@ -4,6 +4,7 @@
 //   POST   /api/bookings
 //   PATCH  /api/bookings/:id/status
 //   PATCH  /api/bookings/:id/jadwal    (pindah jadwal)
+//   PUT    /api/bookings/:id          (edit data booking)
 //   DELETE /api/bookings/:id          (admin)
 //
 // Catatan: `:id` adalah kode_booking ('OK-2026-00042'), bukan uuid internal —
@@ -45,6 +46,19 @@ const STATUS = ['Terjadwal', 'Berlangsung', 'Selesai', 'Dibatalkan'];
 // Field yang WAJIB diabaikan dari body (PRD 6.4 / T-01 / T-06):
 // id, status, inputBy, inputEmail, inputUnit, createdAt — semuanya ditentukan
 // server dari sesi login dan sekuens database.
+// Angka opsional dari input teks: '' / null -> null, koma desimal diterima ('121,2').
+const angkaOpsional = (nama, min, max) =>
+  z.preprocess(
+    (v) => (v === undefined || v === null || String(v).trim() === '' ? null : Number(String(v).replace(',', '.'))),
+    z
+      .number({ error: `${nama} harus berupa angka.` })
+      .min(min, `${nama} minimal ${min}.`)
+      .max(max, `${nama} maksimal ${max}.`)
+      .nullable()
+  );
+
+const teksOpsional = (maks) => z.string().trim().max(maks).optional().default('');
+
 const skemaBooking = z.object({
   tanggal: z
     .string()
@@ -66,6 +80,12 @@ const skemaBooking = z.object({
   jenis: z.enum(['Elektif', 'Cito']).default('Elektif'),
   penjamin: z.string().trim().min(1, 'Penjamin wajib dipilih.'),
   catatan: z.string().optional().default(''),
+  // Data fisik & tim dokter pendamping — semuanya opsional.
+  beratKg: angkaOpsional('Berat badan (kg)', 0.3, 400).optional().default(null),
+  tinggiCm: angkaOpsional('Tinggi badan (cm)', 20, 250).optional().default(null),
+  gender: z.enum(['', 'Pria', 'Wanita']).optional().default(''),
+  dokterAnak: teksOpsional(150),
+  dokterAnestesi: teksOpsional(150),
 });
 
 const skemaStatus = z.object({
@@ -175,6 +195,11 @@ bookingsRouter.post(
           jenis: b.jenis,
           payerId,
           catatan: b.catatan?.trim() || null,
+          beratKg: b.beratKg === null ? null : String(b.beratKg),
+          tinggiCm: b.tinggiCm === null ? null : String(b.tinggiCm),
+          jenisKelamin: b.gender || null,
+          dokterAnak: b.dokterAnak || null,
+          dokterAnestesi: b.dokterAnestesi || null,
           // status default 'Terjadwal' (AB-11)
           createdBy: user.id,
           createdByNama: user.namaPetugas,
@@ -378,6 +403,123 @@ bookingsRouter.patch(
       if (kode === '23514') {
         throw unprocessable(pesanPg(err) || 'Jadwal baru melanggar aturan jadwal.');
       }
+      throw err;
+    }
+
+    res.json(await ambilSatu(req.params.id));
+  })
+);
+
+// ---------------------------------------------------------------------------
+// PUT /api/bookings/:id — edit data booking (identitas, klinis, tim dokter,
+// dan — hanya untuk status "Terjadwal" — jadwalnya).
+//
+// Aturan:
+//   - Status TIDAK diubah di sini (pakai PATCH /status) dan jejak penginput
+//     asli (created_by_*) tetap.
+//   - Mengubah tanggal/kamar/jam/durasi hanya untuk status "Terjadwal", sama
+//     seperti pindah jadwal. Bentrok diputuskan constraint EXCLUDE.
+//   - DPJP / unit / penjamin yang TIDAK diganti dipertahankan apa adanya,
+//     walau datanya kini sudah dinonaktifkan di master — supaya booking lama
+//     tetap bisa dilengkapi (mis. menambah dokter anestesi).
+//   - Isi lama & baru dicatat di audit_log ('booking.update').
+// ---------------------------------------------------------------------------
+bookingsRouter.put(
+  '/:id',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const hasil = skemaBooking.safeParse(req.body);
+    if (!hasil.success) throw dariZod(hasil);
+    const b = hasil.data;
+
+    const lamaQ = await db.execute(sql`
+      SELECT v.*, bk.id AS "uuid", bk.dpjp_id AS "dpjpId", bk.unit_asal_id AS "unitAsalId",
+             bk.payer_id AS "payerId"
+        FROM v_bookings_api v
+        JOIN bookings bk ON bk.kode_booking = v."id"
+       WHERE v."id" = ${req.params.id}
+    `);
+    const lama = lamaQ.rows[0];
+    if (!lama) throw notFound(`Booking "${req.params.id}" tidak ditemukan.`);
+
+    const jamMulai = jamKeAngka(b.jamMulai);
+    const jadwalBerubah =
+      lama.tanggal !== b.tanggal ||
+      lama.roomId !== b.roomId ||
+      lama.jamMulai !== angkaKeJam(jamMulai) ||
+      Number(lama.durasiJam) !== b.durasiJam;
+
+    if (jadwalBerubah) {
+      if (lama.status !== 'Terjadwal') {
+        throw unprocessable(
+          `Jadwal booking berstatus "${lama.status}" tidak dapat diubah. ` +
+            `Data pasien & tim dokter tetap bisa diedit.`
+        );
+      }
+      if (jamMulai < 7 || jamMulai > 21) throw unprocessable('Jam mulai harus antara 07:00 dan 21:00.');
+      if (jamMulai + b.durasiJam > 22) {
+        throw unprocessable(
+          `Operasi ${b.durasiJam} jam yang dimulai ${angkaKeJam(jamMulai)} ` +
+            `berakhir di luar jam operasional (maksimal selesai 22:00).`
+        );
+      }
+      await pastikanKamarAda(b.roomId, jamMulai);
+    }
+
+    const unitAsalId = b.unitAsal === lama.unitAsal ? lama.unitAsalId : await cariUnitIdByNama(b.unitAsal);
+    const payerId = b.penjamin === lama.penjamin ? lama.payerId : await cariPayerIdByNama(b.penjamin);
+    const dokter =
+      b.dpjp.trim().toLowerCase() === String(lama.dpjp).trim().toLowerCase()
+        ? { id: lama.dpjpId, nama: lama.dpjp }
+        : await cariDpjpByNama(b.dpjp);
+    const { usiaTahun, usiaTeks } = uraiUsia(b.usia === '-' ? '' : b.usia);
+
+    try {
+      await db.transaction(async (tx) => {
+        await tx
+          .update(bookings)
+          .set({
+            tanggal: b.tanggal,
+            roomId: b.roomId,
+            jamMulai,
+            durasiJam: b.durasiJam,
+            noRm: b.noRM,
+            namaPasien: b.namaPasien,
+            usiaTahun,
+            usiaTeks,
+            unitAsalId,
+            diagnosis: b.diagnosis?.trim() && b.diagnosis.trim() !== '-' ? b.diagnosis.trim() : null,
+            tindakan: b.tindakan,
+            dpjpId: dokter.id,
+            dpjpNamaSnapshot: dokter.nama,
+            jenis: b.jenis,
+            payerId,
+            catatan: b.catatan?.trim() || null,
+            beratKg: b.beratKg === null ? null : String(b.beratKg),
+            tinggiCm: b.tinggiCm === null ? null : String(b.tinggiCm),
+            jenisKelamin: b.gender || null,
+            dokterAnak: b.dokterAnak || null,
+            dokterAnestesi: b.dokterAnestesi || null,
+          })
+          .where(eq(bookings.id, lama.uuid));
+
+        const { uuid: _u, dpjpId: _d, unitAsalId: _ua, payerId: _p, ...payloadLama } = lama;
+        await tx.insert(auditLog).values({
+          actorId: req.user.id,
+          actorEmail: req.user.email,
+          action: 'booking.update',
+          entity: 'bookings',
+          entityId: req.params.id,
+          payloadLama,
+          payloadBaru: b,
+        });
+      });
+    } catch (err) {
+      const kode = kodePg(err);
+      if (kode === '23P01') {
+        throw conflict(await pesanBentrok(b.roomId, b.tanggal, jamMulai, b.durasiJam, lama.uuid));
+      }
+      if (kode === '23514') throw unprocessable(pesanPg(err) || 'Data booking melanggar aturan.');
       throw err;
     }
 

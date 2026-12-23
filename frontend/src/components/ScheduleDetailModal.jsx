@@ -1,5 +1,5 @@
 // Modal detail satu tindakan operasi, termasuk aksi ubah status & hapus.
-import { Trash2, X, Info, CircleAlert, LoaderCircle, CalendarClock } from 'lucide-react';
+import { Trash2, X, Info, CircleAlert, LoaderCircle, CalendarClock, Pencil } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useReferensi } from '../lib/referensi.js';
 import { formatHour, getEndHour, formatDateIndo } from '../lib/waktu.js';
@@ -12,7 +12,7 @@ import StatusBadge from './StatusBadge.jsx';
 import JenisBadge from './JenisBadge.jsx';
 import RescheduleForm from './RescheduleForm.jsx';
 
-export default function ScheduleDetailModal({ schedule, schedules = [], onClose, onUpdateStatus, onReschedule, onDeleteSchedule }) {
+export default function ScheduleDetailModal({ schedule, schedules = [], onClose, onUpdateStatus, onReschedule, onEdit, onDeleteSchedule }) {
   const [menyimpan, setMenyimpan] = useState(false);
   const [formPindah, setFormPindah] = useState(false);
   const bolehPindahJadwal = schedule.status === 'Terjadwal' && Boolean(onReschedule);
@@ -116,6 +116,18 @@ export default function ScheduleDetailModal({ schedule, schedules = [], onClose,
             </div>
             <div className="flex items-center gap-2">
               <StatusBadge status={schedule.status} />
+              {onEdit && schedule.status !== 'Dibatalkan' && !formPindah && !formPembatalan && (
+                <button
+                  type="button"
+                  onClick={() => onEdit(schedule)}
+                  disabled={menyimpan}
+                  title="Edit data booking di halaman booking"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-maroon-200 bg-maroon-50 text-sm font-semibold text-maroon-800 hover:bg-maroon-100 cursor-pointer"
+                >
+                  <Pencil className="w-4 h-4" aria-hidden="true" />
+                  Edit
+                </button>
+              )}
               {bolehPindahJadwal && !formPindah && !formPembatalan && (
                 <button
                   type="button"
@@ -156,6 +168,19 @@ export default function ScheduleDetailModal({ schedule, schedules = [], onClose,
             <div className="p-3 rounded-xl border border-ink-200">
               <span className="text-ink-400 block">Dokter Penanggung Jawab Pelayanan (DPJP)</span>
               <span className="font-bold text-ink-900 text-sm">{schedule.dpjp}</span>
+            </div>
+            <div className="p-3 rounded-xl border border-ink-200">
+              <span className="text-ink-400 block">Fisik (Berat / Tinggi / Gender)</span>
+              <span className="font-semibold text-ink-900">
+                {schedule.beratKg ? `${schedule.beratKg} kg` : '-'} •{' '}
+                {schedule.tinggiCm ? `${schedule.tinggiCm} cm` : '-'} • {schedule.gender || '-'}
+              </span>
+            </div>
+            <div className="p-3 rounded-xl border border-ink-200">
+              <span className="text-ink-400 block">Dokter Anak / Anestesiolog</span>
+              <span className="font-semibold text-ink-900">
+                {schedule.dokterAnak || '-'} • {schedule.dokterAnestesi || '-'}
+              </span>
             </div>
             <div className="p-3 rounded-xl border border-gold-200 bg-gold-50">
               <span className="text-gold-900 font-semibold block">Petugas &amp; Email Unit Penginput</span>

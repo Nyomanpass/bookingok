@@ -21,6 +21,7 @@ import { dpjpRouter } from './routes/dpjp.js';
 import { referensiRouter } from './routes/referensi.js';
 import { usersRouter } from './routes/users.js';
 import { masterRouter } from './routes/master.js';
+import { displayRouter } from './routes/display.js';
 
 // backend/src/ -> backend/ -> akar proyek
 const akarProyek = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -57,6 +58,8 @@ app.use('/api/bookings', muatPengguna, bookingsRouter);
 app.use('/api/users', muatPengguna, usersRouter);
 app.use('/api/dpjp', muatPengguna, dpjpRouter);
 app.use('/api/master', muatPengguna, masterRouter);
+// Display Acara OK (layar TV) — wajib login.
+app.use('/api/display', muatPengguna, displayRouter);
 
 // ---------------------------------------------------------------------------
 // Frontend hasil build (produksi: satu origin dengan API).

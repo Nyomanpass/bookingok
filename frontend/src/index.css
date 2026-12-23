@@ -106,3 +106,42 @@
   .rekap-table th, .rekap-table td { padding: 6px 3px; white-space: normal; overflow-wrap: anywhere; }
   .rekap-table td div, .rekap-table td span { font-size: inherit; }
 }
+
+/* ==========================================================================
+   Acara OK — layar display TV
+   ========================================================================== */
+
+/* Tinggi tepat satu layar (dikompensasi terhadap zoom aplikasi di atas). */
+.layar-display {
+  height: 100vh;
+}
+@media screen {
+  .layar-display {
+    height: calc(100vh / var(--skala-aplikasi));
+  }
+}
+
+/* Gulir otomatis tabel tanpa menampilkan scrollbar. */
+.tanpa-scrollbar {
+  scrollbar-width: none;
+}
+.tanpa-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Teks berjalan (running text) dari kanan ke kiri. */
+@keyframes teks-berjalan {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.teks-berjalan {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: teks-berjalan var(--durasi-berjalan, 40s) linear infinite;
+}
+.teks-berjalan:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .teks-berjalan { animation-duration: 120s; }
+}

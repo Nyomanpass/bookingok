@@ -28,9 +28,15 @@ export default function BookingFormView({
   isAdmin,
   onOpenMasterDpjp,
   prefill,
+  editData = null,
   onSubmitBooking,
   onCancel,
 }) {
+  // Mode edit: form diisi data booking yang ada. Jadwal (tanggal/kamar/jam/
+  // durasi) hanya boleh diubah selama status masih "Terjadwal".
+  const modeEdit = Boolean(editData);
+  const jadwalTerkunci = modeEdit && editData.status !== 'Terjadwal';
+  const bersih = (v) => (!v || v === '-' ? '' : String(v));
   const { rooms, units, payers, slotHours, durationOptions } = useReferensi();
   const defaultUnit = units.includes(currentUser.unitAsal)
     ? currentUser.unitAsal
@@ -38,7 +44,27 @@ export default function BookingFormView({
 
   const defaultDpjpName = activeDpjpList[0]?.nama || '';
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => editData ? {
+    tanggal: editData.tanggal,
+    roomId: editData.roomId,
+    jamMulai: editData.jamMulai,
+    durasiJam: Number(editData.durasiJam) || 1,
+    noRM: editData.noRM || '',
+    namaPasien: editData.namaPasien || '',
+    usia: bersih(editData.usia),
+    unitAsal: editData.unitAsal || defaultUnit,
+    diagnosis: bersih(editData.diagnosis),
+    tindakan: editData.tindakan || '',
+    dpjp: editData.dpjp || '',
+    jenis: editData.jenis || 'Elektif',
+    penjamin: editData.penjamin || payers[0] || '',
+    catatan: editData.catatan || '',
+    beratKg: editData.beratKg || '',
+    tinggiCm: editData.tinggiCm || '',
+    gender: editData.gender || '',
+    dokterAnak: editData.dokterAnak || '',
+    dokterAnestesi: editData.dokterAnestesi || '',
+  } : {
     tanggal: prefill?.tanggal || getLocalTodayString(0),
     roomId: prefill?.roomId || rooms[0]?.id || '',
     jamMulai: prefill?.jamMulai || formatHour(Math.max(8, rooms[0]?.slotStart || 7)),
@@ -53,9 +79,18 @@ export default function BookingFormView({
     jenis: 'Elektif',
     penjamin: payers[0] || '',
     catatan: '',
+    beratKg: '',
+    tinggiCm: '',
+    gender: '',
+    dokterAnak: '',
+    dokterAnestesi: '',
   });
 
-  const [useManualDpjp, setUseManualDpjp] = useState(activeDpjpList.length === 0);
+  // DPJP booking lama yang tidak ada di master aktif -> tampilkan sebagai teks manual.
+  const [useManualDpjp, setUseManualDpjp] = useState(
+    activeDpjpList.length === 0 ||
+      (modeEdit && !activeDpjpList.some((d) => d.nama === editData.dpjp))
+  );
 
   useEffect(() => {
     if (prefill) {
@@ -100,16 +135,18 @@ export default function BookingFormView({
   );
 
   // Jadwal yang sudah ada di kamar & tanggal terpilih
+  const idEdit = editData?.id;
   const existingRoomSchedules = useMemo(() => {
     return schedules
       .filter(
         (s) =>
           s.tanggal === form.tanggal &&
           s.roomId === form.roomId &&
-          s.status !== 'Dibatalkan'
+          s.status !== 'Dibatalkan' &&
+          s.id !== idEdit
       )
       .sort((a, b) => a.jamMulai.localeCompare(b.jamMulai));
-  }, [schedules, form.tanggal, form.roomId]);
+  }, [schedules, form.tanggal, form.roomId, idEdit]);
 
   // Deteksi bentrok real-time
   const conflictSchedule = useMemo(() => {
@@ -157,6 +194,10 @@ export default function BookingFormView({
       tindakan: form.tindakan.trim(),
       dpjp: form.dpjp.trim(),
       catatan: form.catatan.trim(),
+      beratKg: form.beratKg.trim(),
+      tinggiCm: form.tinggiCm.trim(),
+      dokterAnak: form.dokterAnak.trim(),
+      dokterAnestesi: form.dokterAnestesi.trim(),
     });
   };
 
@@ -172,13 +213,20 @@ export default function BookingFormView({
             tersisa hanya keterangan singkat dan identitas penginput, karena
             nama itulah yang nanti tercatat permanen pada jadwalnya. */}
         <div className="px-6 py-4 border-b border-ink-200 bg-ink-50 rounded-t-2xl flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-ink-500">
-            1 slot = 1 jam · pilih jam mulai &amp; perkiraan durasi operasi
-          </p>
+          {modeEdit ? (
+            <p className="text-sm text-ink-600">
+              <strong className="text-maroon-800">Mode edit</strong> · kode booking{' '}
+              <strong className="font-mono">{editData.id}</strong> · status {editData.status}
+            </p>
+          ) : (
+            <p className="text-sm text-ink-500">
+              1 slot = 1 jam · pilih jam mulai &amp; perkiraan durasi operasi
+            </p>
+          )}
           <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-ink-200 text-sm">
             <UserCheck className="w-4 h-4 text-maroon-700 shrink-0" />
-            <span className="text-ink-500">Dicatat atas nama</span>
-            <strong className="text-ink-900">{currentUser.petugasName}</strong>
+            <span className="text-ink-500">{modeEdit ? 'Dicatat oleh' : 'Dicatat atas nama'}</span>
+            <strong className="text-ink-900">{modeEdit ? editData.inputBy || '-' : currentUser.petugasName}</strong>
           </span>
         </div>
 
@@ -228,6 +276,60 @@ export default function BookingFormView({
                   className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                 />
               </div>
+              <div>
+                <label className="block text-sm font-medium text-ink-600 mb-1.5">
+                  Berat badan
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="65"
+                    value={form.beratKg}
+                    onChange={(e) => handleChange('beratKg', e.target.value.replace(/[^0-9.,]/g, ''))}
+                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600 pr-12"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-500">kg</span>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-ink-600 mb-1.5">
+                  Tinggi badan
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="160"
+                    value={form.tinggiCm}
+                    onChange={(e) => handleChange('tinggiCm', e.target.value.replace(/[^0-9.,]/g, ''))}
+                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600 pr-12"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-500">cm</span>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-ink-600 mb-1.5">
+                  Jenis kelamin
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {['Pria', 'Wanita'].map((g) => (
+                    <button
+                      type="button"
+                      key={g}
+                      onClick={() => handleChange('gender', form.gender === g ? '' : g)}
+                      aria-pressed={form.gender === g}
+                      className={`py-3 px-3 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${
+                        form.gender === g
+                          ? 'bg-ink-800 text-white border-ink-800 shadow-card'
+                          : 'bg-white text-ink-700 border-ink-300 hover:bg-ink-50'
+                      }`}
+                    >
+                      {g}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="sm:col-span-2">
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
                   Penjamin
@@ -247,11 +349,11 @@ export default function BookingFormView({
             </div>
           </div>
 
-          {/* Bagian 2: Detail Klinis & DPJP (Tanpa Anestesi) */}
+          {/* Bagian 2: Detail Klinis, DPJP & tim dokter pendamping */}
           <div>
             <h3 className="text-lg font-bold text-ink-900 border-b border-ink-200 pb-3 mb-5 flex items-center gap-2.5">
               <Stethoscope className="w-4 h-4" />
-              2. Detail Klinis &amp; DPJP
+              2. Detail Klinis &amp; Tim Dokter
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -380,6 +482,40 @@ export default function BookingFormView({
                   />
                 )}
               </div>
+
+              {/* Tim dokter pendamping — ditampilkan di Display Ruang Dokter (Acara OK).
+                  Boleh dikosongkan; saran nama diambil dari master DPJP. */}
+              <div>
+                <label className="block text-sm font-medium text-ink-600 mb-1.5">
+                  Dokter anak
+                </label>
+                <input
+                  type="text"
+                  list="daftar-dokter-master"
+                  placeholder="Kosongkan bila tidak ada"
+                  value={form.dokterAnak}
+                  onChange={(e) => handleChange('dokterAnak', e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-ink-600 mb-1.5">
+                  Dokter anestesi
+                </label>
+                <input
+                  type="text"
+                  list="daftar-dokter-master"
+                  placeholder="dr. ..., Sp.An"
+                  value={form.dokterAnestesi}
+                  onChange={(e) => handleChange('dokterAnestesi', e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                />
+              </div>
+              <datalist id="daftar-dokter-master">
+                {activeDpjpList.map((doc) => (
+                  <option key={doc.id} value={doc.nama} />
+                ))}
+              </datalist>
             </div>
           </div>
 
@@ -390,7 +526,14 @@ export default function BookingFormView({
               3. Penjadwalan &amp; Durasi
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {jadwalTerkunci && (
+              <p className="mb-4 p-3 rounded-xl bg-gold-50 border border-gold-200 text-sm text-gold-900">
+                Jadwal tidak dapat diubah karena status booking sudah <strong>{editData.status}</strong>.
+                Data pasien, klinis, tim dokter, dan catatan tetap bisa diedit.
+              </p>
+            )}
+
+            <fieldset disabled={jadwalTerkunci} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 disabled:opacity-60">
               <div>
                 <label className="block text-sm font-medium text-ink-600 mb-1.5">
                   Tanggal <span className="text-maroon-600/70">*</span>
@@ -458,7 +601,7 @@ export default function BookingFormView({
                   ))}
                 </Dropdown>
               </div>
-            </div>
+            </fieldset>
 
             {/* Pita Informasi Slot yang Akan Dipesan */}
             <div className="mt-4 p-3.5 rounded-xl bg-ink-50 border border-ink-200 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-700">
@@ -527,7 +670,7 @@ export default function BookingFormView({
               }`}
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Simpan booking</span>
+              <span>{modeEdit ? 'Simpan perubahan' : 'Simpan booking'}</span>
             </button>
           </div>
         </form>
@@ -575,7 +718,7 @@ export default function BookingFormView({
               <button
                 key={h}
                 type="button"
-                disabled={isOccupied}
+                disabled={isOccupied || jadwalTerkunci}
                 onClick={() => handleChange('jamMulai', hourStr)}
                 className={`py-3 px-2 rounded-xl border text-center transition-all ${
                   isOccupied ? '' : 'cursor-pointer'
