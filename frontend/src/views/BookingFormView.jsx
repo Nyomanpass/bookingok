@@ -245,10 +245,10 @@ export default function BookingFormView({
                 <input
                   type="text"
                   required
-                  placeholder="00-56-12-89"
+                  placeholder="Contoh: 00-56-12-89"
                   value={form.noRM}
                   onChange={(e) => handleChange('noRM', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -258,10 +258,10 @@ export default function BookingFormView({
                 <input
                   type="text"
                   required
-                  placeholder="Tn. Budi Santoso"
+                  placeholder="Contoh: Tn. Budi Santoso"
                   value={form.namaPasien}
                   onChange={(e) => handleChange('namaPasien', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                 />
               </div>
               <div>
@@ -270,10 +270,10 @@ export default function BookingFormView({
                 </label>
                 <input
                   type="text"
-                  placeholder="45 Thn"
+                  placeholder="Contoh: 45 Thn"
                   value={form.usia}
                   onChange={(e) => handleChange('usia', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                 />
               </div>
               <div>
@@ -284,10 +284,10 @@ export default function BookingFormView({
                   <input
                     type="text"
                     inputMode="decimal"
-                    placeholder="65"
+                    placeholder="Contoh: 65"
                     value={form.beratKg}
                     onChange={(e) => handleChange('beratKg', e.target.value.replace(/[^0-9.,]/g, ''))}
-                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600 pr-12"
+                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600 pr-12"
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-500">kg</span>
                 </div>
@@ -300,10 +300,10 @@ export default function BookingFormView({
                   <input
                     type="text"
                     inputMode="decimal"
-                    placeholder="160"
+                    placeholder="Contoh: 160"
                     value={form.tinggiCm}
                     onChange={(e) => handleChange('tinggiCm', e.target.value.replace(/[^0-9.,]/g, ''))}
-                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600 pr-12"
+                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600 pr-12"
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-500">cm</span>
                 </div>
@@ -403,10 +403,10 @@ export default function BookingFormView({
                 </label>
                 <input
                   type="text"
-                  placeholder="Apendisitis Akut"
+                  placeholder="Contoh: Apendisitis Akut"
                   value={form.diagnosis}
                   onChange={(e) => handleChange('diagnosis', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                 />
               </div>
 
@@ -417,10 +417,10 @@ export default function BookingFormView({
                 <input
                   type="text"
                   required
-                  placeholder="Apendektomi"
+                  placeholder="Contoh: Apendektomi"
                   value={form.tindakan}
                   onChange={(e) => handleChange('tindakan', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                 />
               </div>
 
@@ -475,10 +475,10 @@ export default function BookingFormView({
                   <input
                     type="text"
                     required
-                    placeholder="dr. Hendra Wijaya, Sp.B"
+                    placeholder="Contoh: dr. Hendra Wijaya, Sp.B"
                     value={form.dpjp}
                     onChange={(e) => handleChange('dpjp', e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                    className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                   />
                 )}
               </div>
@@ -495,7 +495,7 @@ export default function BookingFormView({
                   placeholder="Kosongkan bila tidak ada"
                   value={form.dokterAnak}
                   onChange={(e) => handleChange('dokterAnak', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                 />
               </div>
               <div>
@@ -505,10 +505,10 @@ export default function BookingFormView({
                 <input
                   type="text"
                   list="daftar-dokter-master"
-                  placeholder="dr. ..., Sp.An"
+                  placeholder="Contoh: dr. ..., Sp.An"
                   value={form.dokterAnestesi}
                   onChange={(e) => handleChange('dokterAnestesi', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                 />
               </div>
               <datalist id="daftar-dokter-master">
@@ -543,7 +543,7 @@ export default function BookingFormView({
                   required
                   value={form.tanggal}
                   onChange={(e) => handleChange('tanggal', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                  className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
                 />
               </div>
 
@@ -643,10 +643,10 @@ export default function BookingFormView({
               </label>
               <textarea
                 rows={2}
-                placeholder="Butuh C-Arm, siapkan implan"
+                placeholder="Contoh: Butuh C-Arm, siapkan implan"
                 value={form.catatan}
                 onChange={(e) => handleChange('catatan', e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base placeholder:text-ink-500 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
+                className="w-full px-4 py-3 rounded-xl border border-ink-300 text-base text-ink-900 font-medium placeholder:text-ink-400 placeholder:italic placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-maroon-600"
               />
             </div>
           </div>
